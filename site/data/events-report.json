@@ -1,14 +1,11 @@
 {
  "warnings": [],
- "gemini": [
-  "gemini-3.8-flash: TypeError: fetch failed",
-  "gemini-flash-latest: 성공 1개"
- ],
+ "gemini": [],
  "dexNames": 954,
  "counts": {
-  "events": 40,
-  "byRule": 27,
-  "gemini": 1
+  "events": 41,
+  "byRule": 28,
+  "gemini": 0
  },
  "rocket": {
   "groups": 26
