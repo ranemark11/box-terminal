@@ -115,5 +115,11 @@
   "title": "새해 2027",
   "desc": "",
   "pokemon": []
+ },
+ "clone-special-raid-day-2026": {
+  "id": "clone-special-raid-day-2026",
+  "title": "복제 포켓몬 특별 레이드 데이",
+  "desc": "복제 포켓몬이 등장하는 특별 레이드 데이가 개최됩니다.",
+  "pokemon": []
  }
 }
