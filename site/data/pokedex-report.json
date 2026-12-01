@@ -3,6 +3,9 @@
   "PvE 수치 없는 기술 1개: KOWTOW_CLEAVE"
  ],
  "counts": {
+  "releasedEarly": [
+   "pyukumuku"
+  ],
   "plusEstimated": [
    "메가픽시"
   ],
@@ -30,7 +33,7 @@
    "chandelure_mega"
   ],
   "dynamaxPokemon": 163,
-  "cards": 1075,
+  "cards": 1076,
   "raidRows": 1685,
   "pvpRows": {
    "great": 40,
@@ -1311,6 +1314,6 @@
    }
   ]
  },
- "changes": 0,
- "bytes": 859295
+ "changes": 1,
+ "bytes": 859489
 }
