@@ -18,7 +18,8 @@ const URLS = {
   pokeminers: "https://raw.githubusercontent.com/PokeMiners/game_masters/master/latest/latest.json",
   speciesNames: "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv",
   moves: "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/moves.csv",
-  moveNames: "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/move_names.csv"
+  moveNames: "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/move_names.csv",
+  raids: "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/raids.min.json"
 };
 const KO = 3; // PokeAPI 한국어 language id
 
@@ -213,7 +214,21 @@ async function main() {
   // ---- 포켓몬 ----
   // scripts/manual-plus.json: 게임 데이터에 아직 없는 플러스 기술 임시 수치 + "release": true면 PvPoke가 아직 미출시로 둔 메가도 미리 넣음(출시 당일 대비)
   const manualPlus = JSON.parse(await readFile(new URL("./manual-plus.json", import.meta.url), "utf8").catch(() => "{}"));
-  const mons = (gm.pokemon || []).filter(p => (p.released !== false || manualPlus[p.speciesId]?.release) && !(p.tags || []).includes("duplicate"));
+  // PvPoke가 미출시로 둔 포켓몬 중 이미 게임에 나온 것: scripts/manual-release.json + 지금 레이드에 나오는 포켓몬(LeekDuck 레이드 목록) 자동
+  const forceRel = new Set(JSON.parse(await readFile(new URL("./manual-release.json", import.meta.url), "utf8").catch(() => "{}")).list || []);
+  try {
+    const rb = await get(URLS.raids);
+    const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const byName = {}; for (const p of gm.pokemon || []) byName[norm(p.speciesName)] ??= p;
+    for (const b of Array.isArray(rb) ? rb : []) {
+      const nm = String(b.name || ""), mega = nm.match(/^Mega (.+?)( [XY])?$/);
+      const p = mega ? byName[norm(`${mega[1]} (Mega${mega[2] || ""})`)] : byName[norm(nm)];
+      if (p && p.released === false && !/^Shadow /.test(nm)) forceRel.add(p.speciesId);
+    }
+  } catch (e) { warn("레이드 목록(LeekDuck) 확인 생략: " + e.message); }
+  const autoRel = (gm.pokemon || []).filter(p => p.released === false && forceRel.has(p.speciesId)).map(p => p.speciesId);
+  if (autoRel.length) report.counts.releasedEarly = autoRel;
+  const mons = (gm.pokemon || []).filter(p => (p.released !== false || manualPlus[p.speciesId]?.release || forceRel.has(p.speciesId)) && !(p.tags || []).includes("duplicate"));
   const byId = Object.fromEntries(mons.map(p => [p.speciesId, p]));
   const isShadow = p => p.speciesId.endsWith("_shadow");
   const isMega = p => /_(mega|mega_x|mega_y|primal)$/.test(p.speciesId);

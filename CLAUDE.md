@@ -37,6 +37,7 @@
 - `scripts/update-events.mjs` — 홈 일정 수집·한국어 변환
 - `scripts/dynamax.json` — 출시된 다이맥스/거다이맥스 목록 (**수동 관리**: 게임 데이터에 없음)
 - `scripts/manual-plus.json` — (v3.13, **수동 관리**) 게임 데이터에 아직 레이드 수치가 없는 메가 플러스 기술의 **임시(예측) 수치**(`type`·`power`(메가레벨1)·`energy`·`dur`·`src`) + `"release": true`면 PvPoke가 미출시로 둔 메가도 미리 넣음. 게임 데이터에 진짜 수치가 생기면 자동으로 그쪽을 씀(이 값 무시, 업데이트 페이지에 "레이드 수치 생김"). 진짜 수치가 들어오면 이 파일에서 지워도 됨. 예측 수치를 쓴 메가는 pokedex.json `plusEst`(이름) → 화면 태그 **"+기술MAX·예측"**(`ptag`), 업데이트 페이지 기다리는 칸에 "지금은 예측 수치로 티어 반영 중". 2026-11-27: 메가픽시 문포스+ 160/100/4.0s(위력 공식, 에너지·시간 Pokémon GO Hub)
+- `scripts/manual-release.json` — (2026-12-01, **수동 관리**) PvPoke가 아직 "미출시"로 둔 포켓몬 중 게임에 이미 나온 것(speciesId 목록, 예: 해무기 pyukumuku). 그리고 빌드가 **LeekDuck 레이드 목록**(ScrapedDuck `raids.min.json`)에 지금 나오는 포켓몬도 자동으로 출시 처리(report `counts.releasedEarly`). PvPoke가 출시로 바꾸면 영향 없음
 - `.github/workflows/build-pokedex.yml` — **매일** 04:47 KST(v3.12, 예전엔 매주 월) + 스크립트/dynamax.json 변경 시. 내용이 같으면 pokedex.json을 안 바꿈(날짜도 그대로). 바뀐 기술·포켓몬이 있으면 GitHub **이슈**를 자동으로 올려 사용자(ranemark11)에게 알림(`issues: write`, 티어 변동만 있으면 알림 안 함)
 - `site/data/changes.json` — 게임 데이터 변경 기록(자동, 업데이트 페이지용): `{checked, waiting:[{n,m}], log:[{d, items:[{k,id?,txt}]}]}` 최근 60일치. k = mon/move/plus/ready/learn/num/tier/start
 - `scripts/state/snapshot.json` — 지난번 기술·배우는 기술·플러스 기술 상태(자동, 비교용). 지우면 다음 빌드가 "추적 시작"부터 다시 함
