@@ -3,9 +3,6 @@
   "PvE 수치 없는 기술 1개: KOWTOW_CLEAVE"
  ],
  "counts": {
-  "releasedEarly": [
-   "pyukumuku"
-  ],
   "plusEstimated": [
    "메가픽시"
   ],
@@ -34,7 +31,7 @@
   ],
   "dynamaxPokemon": 163,
   "cards": 1076,
-  "raidRows": 1685,
+  "raidRows": 1686,
   "pvpRows": {
    "great": 40,
    "ultra": 40,
@@ -196,7 +193,7 @@
    },
    {
     "id": "clefable_mega",
-    "hit": "gedMoves\":[\"DAZZLING_GLEAM\",\"METEOR_MASH\",\"MOONBLAST\",\"PSYCHIC\",\"SWIFT\",\"DRAINING_KISS\"],\"extraChargedMoves\":[\"MOONBLAST_PLUS\"],\"defaultIVs\":{\"cp500\":[5,11,14,15],\"cp1500\":[14.5,4,15,14],\"cp2500\":[24.5,4,13,11]},\"eliteMoves\":[\"POUND\"],\"searchPri"
+    "hit": "LING_GLEAM\",\"METEOR_MASH\",\"MOONBLAST\",\"PSYCHIC\",\"SWIFT\",\"DRAINING_KISS\",\"MYSTICAL_FIRE\"],\"extraChargedMoves\":[\"MOONBLAST_PLUS\"],\"defaultIVs\":{\"cp500\":[5,11,14,15],\"cp1500\":[14.5,4,15,14],\"cp2500\":[24.5,4,13,11]},\"eliteMoves\":[\"POUND\"],\"searchPri"
    },
    {
     "id": "victreebel_mega",
@@ -204,7 +201,7 @@
    },
    {
     "id": "starmie_mega",
-    "hit": ":[\"HYDRO_PUMP\",\"ICE_BEAM\",\"POWER_GEM\",\"PSYBEAM\",\"PSYCHIC\",\"THUNDER\",\"SURF\",\"AQUA_JET\"],\"extraChargedMoves\":[\"LIQUIDATION_PLUS\"],\"legacyMoves\":[\"QUICK_ATTACK\"],\"defaultIVs\":{\"cp500\":[5,15,15,14],\"cp1500\":[15,4,11,12],\"cp2500\":[24.5,5,14,15]},\"eli"
+    "hit": ",\"ICE_BEAM\",\"POWER_GEM\",\"PSYBEAM\",\"PSYCHIC\",\"THUNDER\",\"SURF\",\"AQUA_JET\",\"TRIPLE_AXEL\"],\"extraChargedMoves\":[\"LIQUIDATION_PLUS\"],\"legacyMoves\":[\"QUICK_ATTACK\"],\"defaultIVs\":{\"cp500\":[5,15,15,14],\"cp1500\":[15,4,11,12],\"cp2500\":[24.5,5,14,15]},\"eli"
    },
    {
     "id": "dragonite_mega",
@@ -232,7 +229,7 @@
    },
    {
     "id": "staraptor_mega",
-    "hit": "K\",\"GUST\",\"SAND_ATTACK\"],\"chargedMoves\":[\"BRAVE_BIRD\",\"CLOSE_COMBAT\",\"HEAT_WAVE\",\"FLY\"],\"extraChargedMoves\":[\"BRAVE_BIRD_PLUS\"],\"eliteMoves\":[\"GUST\"],\"defaultIVs\":{\"cp500\":[5,4,7,9],\"cp1500\":[13.5,8,15,15],\"cp2500\":[23,4,12,15]},\"buddyDistance\":"
+    "hit": "ND_ATTACK\"],\"chargedMoves\":[\"BRAVE_BIRD\",\"CLOSE_COMBAT\",\"HEAT_WAVE\",\"FLY\",\"BLAZE_KICK\"],\"extraChargedMoves\":[\"BRAVE_BIRD_PLUS\"],\"eliteMoves\":[\"GUST\"],\"defaultIVs\":{\"cp500\":[5,4,7,9],\"cp1500\":[13.5,8,15,15],\"cp2500\":[23,4,12,15]},\"buddyDistance\":"
    },
    {
     "id": "chandelure_mega",
@@ -802,6 +799,14 @@
     "ext": "moveId,name,abbreviation,type,power,energy,energyGain,cooldown,buffs,buffTarget,buffApplyChance,archetype,turns,isMegaMove"
    },
    {
+    "id": "CHILLING_WATER_PLUS",
+    "name": "Chilling Water+",
+    "type": "water",
+    "power": 45,
+    "energy": 40,
+    "ext": "moveId,name,abbreviation,type,power,energy,energyGain,cooldown,buffs,buffTarget,buffApplyChance,archetype,turns,isMegaMove"
+   },
+   {
     "id": "DARK_PULSE_PLUS",
     "name": "Dark Pulse+",
     "type": "dark",
@@ -987,7 +992,7 @@
  "dynamaxNotListed": [],
  "tierCounts": {
   "raid": {
-   "normal": "0/1/0/1/0/2/2/4/6/15/25/16",
+   "normal": "0/1/0/1/0/2/2/4/6/15/26/16",
    "fire": "1/0/4/2/9/8/18/10/9/8/8/7",
    "water": "0/3/0/3/0/7/11/16/23/27/25/13",
    "grass": "0/0/1/1/1/5/9/21/21/16/15/7",
@@ -999,7 +1004,7 @@
    "flying": "1/0/0/3/5/7/13/12/11/22/18/8",
    "psychic": "3/1/0/6/6/5/13/16/21/21/24/10",
    "bug": "0/0/0/1/0/1/7/11/12/13/12/16",
-   "rock": "0/0/0/0/5/3/8/10/17/12/12/6",
+   "rock": "0/0/0/0/5/3/9/11/17/11/11/6",
    "ghost": "0/1/0/2/0/6/8/12/11/12/9/5",
    "dragon": "3/1/1/9/9/13/7/16/10/10/4/2",
    "dark": "0/0/1/0/4/6/12/14/14/28/28/25",
@@ -1160,7 +1165,7 @@
      ],
      [
       15,
-      55,
+      60,
       35
      ]
     ]
@@ -1282,10 +1287,21 @@
     "n": "멜메탈",
     "tg": [],
     "mv": "전기쇼크 · 더블펀처* · 폭발펀치",
-    "score": 93.9,
+    "score": 94,
     "sp": 1858,
-    "rating": 389,
+    "rating": 423,
     "p": 100,
+    "t": "S+"
+   },
+   {
+    "id": "mimikyu",
+    "n": "따라큐",
+    "tg": [],
+    "mv": "섀도클로 · 야습 · 치근거리기",
+    "score": 93.5,
+    "sp": 1840,
+    "rating": 508,
+    "p": 99,
     "t": "S+"
    },
    {
@@ -1293,27 +1309,14 @@
     "n": "파비코리",
     "tg": [],
     "mv": "용의숨결 · 문포스* · 화염방사",
-    "score": 92.8,
+    "score": 92.7,
     "sp": 2168,
-    "rating": 358,
-    "p": 99,
-    "t": "S+"
-   },
-   {
-    "id": "ninetales",
-    "n": "나인테일",
-    "tg": [
-     "s"
-    ],
-    "mv": "불꽃세례* · 웨더볼(불꽃) · 에너지볼*",
-    "score": 92.6,
-    "sp": 1954,
-    "rating": 379,
+    "rating": 391,
     "p": 99,
     "t": "S+"
    }
   ]
  },
- "changes": 0,
- "bytes": 859489
+ "changes": 49,
+ "bytes": 860054
 }
