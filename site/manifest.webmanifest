@@ -1,0 +1,17 @@
+{
+  "name": "표켓몬고 티어리스트 (PYOkemongo)",
+  "short_name": "PYOkemongo",
+  "description": "포켓몬고 정보 사이트 — 포켓몬 카드, 티어리스트, 상성표, 이벤트 일정",
+  "lang": "ko",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b2124",
+  "theme_color": "#2b3140",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
