@@ -24,6 +24,7 @@
   },
   "plusMissingRaidData": [
    "beedrill_mega",
+   "slowbro_mega",
    "houndoom_mega",
    "sableye_mega",
    "staraptor_mega",
@@ -198,6 +199,10 @@
    {
     "id": "victreebel_mega",
     "hit": "\"],\"chargedMoves\":[\"LEAF_BLADE\",\"SLUDGE_BOMB\",\"SOLAR_BEAM\",\"ACID_SPRAY\",\"LEAF_TORNADO\"],\"extraChargedMoves\":[\"ACID_SPRAY_PLUS\"],\"eliteMoves\":[\"MAGICAL_LEAF\"],\"defaultIVs\":{\"cp500\":[5.5,5,12,13],\"cp1500\":[15.5,7,14,14],\"cp2500\":[26,4,14,15]},\"lev"
+   },
+   {
+    "id": "slowbro_mega",
+    "hit": "\"],\"chargedMoves\":[\"ICE_BEAM\",\"PSYCHIC\",\"WATER_PULSE\",\"SURF\",\"SCALD\",\"DRAIN_PUNCH\"],\"extraChargedMoves\":[\"CHILLING_WATER_PLUS\"],\"eliteMoves\":[\"SURF\"],\"defaultIVs\":{\"cp500\":[5,13,13,15],\"cp1500\":[14.5,7,14,14],\"cp2500\":[24.5,4,15,13]},\"tags\":[\"me"
    },
    {
     "id": "starmie_mega",
@@ -1287,9 +1292,9 @@
     "n": "멜메탈",
     "tg": [],
     "mv": "전기쇼크 · 더블펀처* · 폭발펀치",
-    "score": 94,
+    "score": 93.9,
     "sp": 1858,
-    "rating": 423,
+    "rating": 427,
     "p": 100,
     "t": "S+"
    },
@@ -1300,23 +1305,23 @@
     "mv": "섀도클로 · 야습 · 치근거리기",
     "score": 93.5,
     "sp": 1840,
-    "rating": 508,
-    "p": 99,
+    "rating": 511,
+    "p": 100,
     "t": "S+"
    },
    {
-    "id": "altaria",
-    "n": "파비코리",
+    "id": "clefable",
+    "n": "픽시",
     "tg": [],
-    "mv": "용의숨결 · 문포스* · 화염방사",
-    "score": 92.7,
-    "sp": 2168,
-    "rating": 391,
-    "p": 99,
+    "mv": "요정의바람 · 매지컬플레임 · 문포스",
+    "score": 92.4,
+    "sp": 1922,
+    "rating": 428,
+    "p": 98,
     "t": "S+"
    }
   ]
  },
- "changes": 49,
- "bytes": 860054
+ "changes": 1,
+ "bytes": 860140
 }
