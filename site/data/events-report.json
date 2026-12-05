@@ -1,13 +1,11 @@
 {
  "warnings": [],
- "gemini": [
-  "gemini-3.8-flash: 성공 1개"
- ],
+ "gemini": [],
  "dexNames": 955,
  "counts": {
-  "events": 37,
-  "byRule": 22,
-  "gemini": 1
+  "events": 36,
+  "byRule": 21,
+  "gemini": 0
  },
  "rocket": {
   "groups": 26
