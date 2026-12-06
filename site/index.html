@@ -473,6 +473,8 @@ details[open].mecard summary{margin-bottom:8px}
 .forms{display:flex;flex-direction:column;gap:4px}
 .form{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--dim)}
 .form.tl,.sumc.tl{cursor:pointer}
+.altl{font-size:11px;color:var(--dim);margin:-2px 0 4px 36px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.altc{border:1px solid var(--faint);border-radius:999px;padding:0 7px;color:var(--ink);cursor:pointer}
 .form.tl u{text-decoration:underline dotted;text-underline-offset:3px;color:var(--ink)}
 .tlgo{font-style:normal;color:var(--ink);font-size:10px;margin-left:1px}
 .sumc.tl .w::after{content:" ▸";color:var(--ink);font-size:10px}
@@ -741,7 +743,7 @@ body{padding-bottom:86px}
 <body>
 <div class="device">
   <div class="hdr">
-  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.15</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
+  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.16</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
   <div class="hsearch"><form class="search" id="sform"><input id="q" placeholder="포켓몬 검색 (예: 피카츄)" autocomplete="off" enterkeyhint="search"><button>검색</button></form><div class="hsugg" id="hsugg"></div></div>
   </div>
   <div class="screen">
@@ -1174,7 +1176,7 @@ function tiersFor(c, mode, sh){
   const tanks=ids.map(fid=>{ const t=tb[fid]; if(!t) return null; const e=dmaxTankPool().find(x=>x.id===fid);
     return {...t,f:(multi?CARDS[fid].ko+" ":"")+(e&&!e.d?"거다이맥스":"다이맥스")+" 탱커",tank:1,fid}; }).filter(Boolean);
   const deal=r.list.map(x=>({...x,f:x.f+" 딜러"}));
-  return {list:[...deal,...tanks].sort((a,b)=>ORDER(a.t)-ORDER(b.t)||b.p-a.p), via:r.via};
+  return {list:[...deal,...tanks].sort((a,b)=>ORDER(a.t)-ORDER(b.t)||(a.r||99)-(b.r||99)||b.p-a.p), via:r.via};
 }
 function tiersFor0(c, mode, sh){
   const side=sh?"s":"n", own=TL(c,mode,side);
@@ -1183,7 +1185,7 @@ function tiersFor0(c, mode, sh){
   // 진화 전 카드도 최종 진화 카드와 같은 이름(일반/그림자/다이맥스/메가○○ …). 분기 진화일 때만 앞에 "최종진화 "를 붙여 구분
   const list=finals.flatMap(fid=>{ const f=CARDS[fid];
     return TL(f,mode,side).map(x=>({...x, f:(multi&&!x.f.includes(f.ko)?`${f.ko} `:"")+x.f, fid}));
-  }).sort((a,b)=>ORDER(a.t)-ORDER(b.t)||b.p-a.p);
+  }).sort((a,b)=>ORDER(a.t)-ORDER(b.t)||(a.r||99)-(b.r||99)||b.p-a.p);
   return {list, via:finals.map(id=>CARDS[id].ko)};
 }
 const hasShadow=c=>c.shadow||(!c.final&&c.evo[c.evo.length-1].some(id=>CARDS[id]?.shadow));
@@ -1205,7 +1207,10 @@ function sumCell(label, res, m){
   const b=res.list[0];
   return `<div class="sumc${b?" tl":""}"${b?tlAttr(m,b):""}><div class="m">${label}</div>${b?`${TB(b.t)}<div class="w">${esc(noPlus(noteOf(b)))}${plusOf(b.f)?ptag(b.f):""}</div>`:`${TB(null)}<div class="w">순위권 밖</div>`}</div>`;
 }
-function formLine(x,m){ const where=x.f.includes(x.w)?"":` · ${esc(x.w)}`; return `<div class="form tl"${tlAttr(m,x)}>${TB(x.t)}<span><b>${esc(noPlus(x.f))}</b>${plusOf(x.f)?ptag(x.f):""}${where} <u>${x.r}위</u> (${x.p}%) <i class="tlgo">▸</i></span></div>`; }
+function formLine(x,m){ const where=x.f.includes(x.w)?"":` · ${esc(x.w)}`;
+  // 다른 타입에서도 10위 안이면 작게 함께 (v3.16): 누르면 그 타입 표로
+  const alt=(x.alt||[]).map(a=>`<span class="altc tl"${tlAttr(m,{...x,w:a.w})}>${esc(a.w)} ${a.r}위</span>`).join("");
+  return `<div class="form tl"${tlAttr(m,x)}>${TB(x.t)}<span><b>${esc(noPlus(x.f))}</b>${plusOf(x.f)?ptag(x.f):""}${where} <u>${x.r}위</u> (${x.p}%) <i class="tlgo">▸</i></span></div>${alt?`<div class="altl">다른 타입도 강해요 ${alt}</div>`:""}`; }
 // 기술 추천 (최종 진화형): 레이드 최고 티어 타입 기준. 가장 강한 조합을 먼저, 그게 레거시·이벤트 기술이면 아래에 "또는 일반 조합"
 function skillHTML(c){
   if(!c.final){ // 진화 전: 최종 진화로 안내

@@ -24,7 +24,7 @@
   두 워크플로는 `concurrency: data-commit`으로 겹치지 않게 되어 있음.
 
 ## 파일 구조
-- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.15"
+- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.16"
 - `src/worker.js` — 서버(Cloudflare Worker). `/api/*`만 처리(로그인·서버 저장·관리자), 나머지는 site/ 정적 파일. D1 `pyo-db`(바인딩 `DB`)
 - `wrangler.jsonc` — `main: src/worker.js`, assets `./site`(`run_worker_first: ["/api/*"]`), D1 database_id `48d803c7-…`
 - `site/_headers` — 정적 파일 보안 헤더(CSP·X-Frame-Options 등). 새 외부 주소(글꼴·이미지·스크립트)를 쓰면 CSP에도 추가해야 함. 인라인 스크립트라 `unsafe-inline` 허용 상태
@@ -100,13 +100,14 @@
 - 타입별 표의 각 줄도 같은 기준으로 등급을 받음(그 타입 1위가 낮으면 1위도 A일 수 있음). `p` = 그 타입 1위 대비 %.
 - 배틀: 리그별(체급이 달라서), PvPoke 점수가 촘촘해서 개수 상한만(`pvpCaps` 3/3/4/5/5/5/5/5/5 → S+ ~ B-).
 - 규칙은 `TIER_RULE`로 빌드 스크립트(`assignAbs`/`assignCount`)와 index.html(`assignTiers(rows,metric,ref)`, `gradeOf`) 양쪽. pokedex.json의 `tierRule`(ref 포함)이 우선. 바꿀 땐 둘 다.
+- **카드의 대표 타입 고르기(v3.16, 빌드 `attach`의 `better`)**: 한 모습이 여러 타입에 들어가면 ① 티어 높은 것 ② 같으면 **그 타입 순위가 높은(등수 작은) 것** ③ 같으면 점수 높은 것. 예: 다이맥스 삼삼드래는 악·드래곤 모두 S-(맥스딜 같음) → 악 3위로 표시(예전엔 드래곤 6위). 다른 타입에서도 **10위 안**이면 `alt`(최대 3개, `{w,r,p,t}`)로 저장 → 카드 TIER DETAIL 줄 아래 "다른 타입도 강해요 [드래곤 6위]"(`.altl`/`.altc`, 누르면 그 타입 표로). 카드 안 줄 정렬도 티어 → 등수 → 점수(사이트 `tiersFor0`·`tiersFor`도 같은 규칙).
 - pokedex.json `tl.raid`/`tl.dmax` = 전체 티어리스트(모습별 한 줄, `w` = 그 점수가 나온 타입). 카드 `tiers[mode][n|s]` = 모습별 1개(가장 점수 높은 타입), 점수순.
 - 티어 배지 색은 글자 기준(S+ 분홍, S·S- 주황, A 노랑, B 초록, C 파랑).
 - 기술은 **레거시 포함 최고 조합**(대단한 기술머신으로 배울 수 있으므로, 사용자 결정).
 - 일정 판정: 필수 = S 등급(S+·S·S-), 추천 = A 등급. 강화 효율 필터 "[S/A/B/C] 티어 이상" = 그 글자의 가장 낮은 칸 이상(`TIER_MIN` 82/64/46/28, 기준 점수 대비).
 
 ## 화면 구성 (v3.0: 위 검색창 + 아래 탭 5개)
-- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.15** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
+- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.16** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
 - **아래 고정 탭 5개**(`#tabbar`, `data-nav`) → 하위 탭(밑줄형 `#subnav`)은 `GROUPS`:
   - **카드**(`pokemon`): 포켓몬 검색(`#card`, 첫 화면) / 도감(`#dex`)
   - **티어**(`tier`): 레이드(`#raid`) / 다이맥스(`#dmax`) / 배틀리그(`#pvp`). 레이드·다이맥스(딜러·탱커)는 처음에 **"전체 티어리스트"**(맨 위 큰 ★ 버튼, 100줄씩 더 보기, 줄마다 타입 칩), 타입을 고르면 그 타입 순위표.
@@ -227,7 +228,7 @@
 - 사이트 버전 기록(CHANGELOG.md)은 여기 넣지 않음(사이트 밖 기록용 유지).
 
 ## 최신 버전·앱 설치 (v3.15)
-- **최신 버전 보장**: `site/version.json` `{"v":"3.15"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
+- **최신 버전 보장**: `site/version.json` `{"v":"3.16"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
 - **앱(PWA)**: `site/manifest.webmanifest`(standalone, start_url `/?app=1`), `site/sw.js`(네트워크 먼저 → 실패 때만 저장본, 오프라인 대비. `/api/*`·version.json은 안 건드림, https에서만 등록). 더보기의 "📲 앱으로 설치": 안드로이드 크롬은 설치 창(`beforeinstallprompt`), 아이폰·아이패드는 Safari 공유 → 홈 화면에 추가 안내, 삼성 인터넷 안내.
 - **아이콘**: `scripts/make-icons.py`(GitHub Actions `make-icons.yml`, 스크립트 바뀔 때·수동 실행)가 사이트 대표 이미지(PokeAPI 피카츄 공식 그림)를 단말기 화면색 배경(격자+민트 빛)에 얹어 `site/icons/`(icon-192·512, maskable-512, apple-touch-icon 180, favicon-48) 생성. Claude 작업 환경은 외부 이미지를 못 받아서 Actions에서 만듦.
 

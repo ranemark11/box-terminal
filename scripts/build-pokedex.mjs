@@ -486,22 +486,29 @@ async function main() {
 
   // ---- 카드별 티어 (n: 일반+메가, s: 그림자) ----
   const ORDER = Object.fromEntries(TIER_RULE.names.map((n, i) => [n, i]));
+  // 모습마다 대표 타입 고르기(v3.16): 티어 높은 것 → 같으면 그 타입 순위가 높은(등수 작은) 것 → 같으면 점수 높은 것.
+  // 다른 타입에서도 상위 10위 안이면 alt로 최대 3개 함께 저장(카드에 "다른 타입: 드래곤 6위" 표시)
+  const better = (x, y) => (ORDER[x.t] - ORDER[y.t]) || (x.r - y.r) || (y._v - x._v);
   function attach(mode, lists, whereOf, formOf) {
+    const all = new Map();
     for (const [key, rows] of Object.entries(lists)) rows.forEach((r, i) => {
       const c = cards[r.id]; if (!c || !r.t) return;
-      const side = r.tg.includes("s") ? "s" : "n", form = formOf(r, key);
-      const arr = ((c.tiers[mode] ||= {})[side] ||= []);
+      const side = r.tg.includes("s") ? "s" : "n", form = formOf(r, key), k = `${r.id}|${side}|${form}`;
       const e = { f: form, t: r.t, p: r.p, w: whereOf(key), r: i + 1 }, v = r.er != null ? r.er / (r.dk || 1) : r.score;
-      Object.defineProperty(e, "_v", { value: v, writable: true, enumerable: false }); // 같은 모습이면 점수가 가장 높은 타입 하나만
-      const ex = arr.find(x => x.f === form);
-      if (!ex) arr.push(e); else if (v > ex._v) { Object.assign(ex, e); ex._v = v; }
+      Object.defineProperty(e, "_v", { value: v, writable: true, enumerable: false });
+      if (!all.has(k)) all.set(k, { c, mode, side, es: [] }); all.get(k).es.push(e);
     });
+    for (const { c, side, es } of all.values()) {
+      es.sort(better); const main = es[0];
+      if (mode !== "pvp") { const alt = es.slice(1).filter(x => x.r <= 10).sort((x, y) => x.r - y.r).slice(0, 3).map(x => ({ w: x.w, r: x.r, p: x.p, t: x.t })); if (alt.length) main.alt = alt; }
+      ((c.tiers[mode] ||= {})[side] ||= []).push(main);
+    }
   }
   attach("raid", raid, k => TYPE_KO[k], r => r.tg.includes("m") ? r.n + (r.tg.includes("p") ? " (플러스 기술)" : "") : r.tg.includes("s") ? "그림자" : "일반");
   attach("dmax", dmax, k => TYPE_KO[k], r => r.tg.includes("g") ? "거다이맥스" : "다이맥스");
   attach("pvp", pvp, k => LEAGUES.find(l => l[0] === k)[2], (r, k) => LEAGUES.find(l => l[0] === k)[2]);
   for (const c of Object.values(cards)) for (const m in c.tiers) for (const side in c.tiers[m])
-    c.tiers[m][side].sort((a, b) => ORDER[a.t] - ORDER[b.t] || (m === "pvp" ? b.p - a.p : b._v - a._v));
+    c.tiers[m][side].sort((a, b) => ORDER[a.t] - ORDER[b.t] || (m === "pvp" ? b.p - a.p : (a.r - b.r) || (b._v - a._v)));
   // 카드 티어를 붙인 뒤에 타입별 표를 자름 (표에는 상위 LIMIT_RAID + 기본 포켓몬 상위 LIMIT_RAID)
   for (const t of TYPES) {
     const base = raid[t].filter(r => !r.tg.length).slice(0, LIMIT_RAID);
