@@ -386,6 +386,22 @@ details[open].mecard summary{margin-bottom:8px}
 .boss.none{opacity:.5}
 .evlist{display:flex;flex-direction:column;gap:6px}
 .hsub{font-weight:400;color:var(--dim);font-size:11px}
+.evinfo-b{appearance:none;border:1px solid var(--amber);background:rgba(255,211,107,.12);color:var(--amber);border-radius:999px;padding:1px 9px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.evt .evinfo-b{margin:0;align-self:flex-start}
+.evibox{text-align:left;max-height:86vh;overflow:auto}
+.evibox h3{font-size:16px;margin:0 0 8px;color:var(--amber)}
+.evibox p{font-size:12.5px;line-height:1.55;margin:4px 0}
+.evisec{font-size:12px;font-weight:700;margin:12px 0 6px}
+.evisec span{font-weight:400;color:var(--dim)}
+.evilist{display:flex;flex-direction:column;gap:4px}
+.evim{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:9px;padding:4px 8px;cursor:pointer}
+.evim .spr{width:40px;height:40px;flex:none}
+.evim .nm{flex:1;min-width:0;display:flex;flex-direction:column;font-size:12.5px;line-height:1.35}
+.evim .nm span{font-size:11.5px;color:var(--dim)}
+.evim .mv{color:var(--amber)}
+.evim .rk{font-style:normal;color:#ff9ecf;font-size:11px}
+.evim .tr{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--dim)}
+.evinote{font-size:11px!important;color:var(--dim)}
 /* 오늘 (v3.15) */
 .panel.today{border-color:rgba(255,211,107,.45)}
 .tdrow{display:grid;grid-template-columns:58px 1fr auto;gap:9px;align-items:center;border-left:3px solid var(--ec);background:rgba(0,0,0,.26);border-radius:0 9px 9px 0;padding:7px 9px;margin-bottom:5px}
@@ -743,7 +759,7 @@ body{padding-bottom:86px}
 <body>
 <div class="device">
   <div class="hdr">
-  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.16</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
+  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.17</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
   <div class="hsearch"><form class="search" id="sform"><input id="q" placeholder="포켓몬 검색 (예: 피카츄)" autocomplete="off" enterkeyhint="search"><button>검색</button></form><div class="hsugg" id="hsugg"></div></div>
   </div>
   <div class="screen">
@@ -929,6 +945,7 @@ document.addEventListener("click",e=>{
   if(!e.target.closest(".hsearch")) closeMenu();
   if(!e.target.closest("#tabbar")) closeMore();
   const nb=e.target.closest("[data-nav]"); if(nb){ const k=nb.dataset.nav; if(k==="more"){ toggleMore(); return; } closeMore(); go(k==="my"?(!isMem()&&GROUPS.my.last==="me"?"boxparty":GROUPS.my.last):k); return; }
+  const evi=e.target.closest("[data-evi]"); if(evi){ showEvInfo(evi.dataset.evi); return; }
   const gk=e.target.closest("[data-gk]"); if(gk){ GUIDE_TAB="ev"; GUIDE_FOCUS=gk.dataset.gk; go("guide"); return; }
   const gt=e.target.closest("[data-gt]"); if(gt){ GUIDE_TAB=gt.dataset.gt; GUIDE_FOCUS=null; renderGuide(); window.scrollTo(0,0); return; }
   const g=e.target.closest("[data-go]"); if(g){ go(g.dataset.go); return; }
@@ -1111,21 +1128,21 @@ function renderHome(){
   todayItems.sort((x,y)=>x.done-y.done||x.at-y.at);
   $("#evToday").innerHTML=todayItems.length?todayItems.map(x=>{ const [cat,t,,,,pk]=x.e, [cl,cc]=CAT[cat]||CAT.event, links=pokeLinks(pk||[]);
     return `<div class="tdrow${x.done?" done":""}" style="--ec:${cc}"><div class="tt">${x.tt}<small>${x.sm}</small></div>
-      <div class="ti"><span class="cat2">${cl}</span><b>${esc(t)}</b>${qBtn(cat,t)}${links?`<span class="sub">${links}</span>`:""}</div>
+      <div class="ti"><span class="cat2">${cl}</span><b>${esc(t)}</b>${qBtn(cat,t)}${infoBtn(t)}${links?`<span class="sub">${links}</span>`:""}</div>
       <span class="st ${x.st[0]}">${x.st[1]}</span></div>`; }).join(""):'<div class="empty">오늘 시간이 정해진 이벤트는 없어요.</div>';
   // 진행 중인 이벤트: 레이드·맥스배틀 일정은 위 "지금 잡을 포켓몬"에 있으니 빼고, 짧은(하루 안) 이벤트는 "오늘"에
   const liveEv=live.filter(e=>!PICKCAT.includes(e[0])&&!short(e)).sort((x,y)=>P(x[3])-P(y[3]));
   const tile=e=>{ const [cat,t,,en,,pk]=e, [cl,cc]=CAT[cat]||CAT.event, b=P(en), left=b-now, links=pokeLinks(pk||[]);
     const dd=left<864e5?"오늘 끝":`D-${Math.ceil(left/864e5)}`;
     return `<div class="evt" style="--ec:${cc}"><div><span class="cat2">${cl}</span></div><div class="tt">${esc(t)}</div>${links?`<div class="pk">${links}</div>`:""}
-      <div class="ft"><span class="dd">${dd}</span><span>~${fmtD(kst(b))} ${hm(b)}</span>${qBtn(cat,t)}</div></div>`; };
+      <div class="ft"><span class="dd">${dd}</span><span>~${fmtD(kst(b))} ${hm(b)}</span>${qBtn(cat,t)}</div>${infoBtn(t)}</div>`; };
   const nowShown=EV_ALL.now?liveEv:liveEv.slice(0,6);
   $("#evNow").innerHTML=liveEv.length?nowShown.map(tile).join("")+(liveEv.length>6?`<button class="evmore" data-evm="now">${EV_ALL.now?"접기":`전체 보기 (${liveEv.length})`}</button>`:""):'<div class="empty">진행 중인 이벤트가 없어요.</div>';
   // 다가오는 일정: 날짜별로 묶어서
   const upc=next.filter(e=>P(e[2])>=d1), upShown=EV_ALL.next?upc:upc.slice(0,8); let lastDay="", html="";
   for(const e of upShown){ const [cat,t,st,en,,pk]=e, [cl,cc]=CAT[cat]||CAT.event, a=P(st), b=P(en), dl=dayLab(a);
     if(dl!==lastDay){ html+=`<div class="day">${dl}<span>${untilText(a-now)}</span></div>`; lastDay=dl; }
-    html+=`<div class="row" style="--ec:${cc}"><div class="tm">${hm(a)}${short(e)?"":`<small><br>~${fmtD(kst(b))}</small>`}</div><div><span class="cat2">${cl}</span>${esc(t)}${qBtn(cat,t)}</div></div>`; }
+    html+=`<div class="row" style="--ec:${cc}"><div class="tm">${hm(a)}${short(e)?"":`<small><br>~${fmtD(kst(b))}</small>`}</div><div><span class="cat2">${cl}</span>${esc(t)}${qBtn(cat,t)}${infoBtn(t)}</div></div>`; }
   $("#evNext").innerHTML=upc.length?html+(upc.length>8?`<button class="evmore" data-evm="next">${EV_ALL.next?"접기":`전체 보기 (${upc.length})`}</button>`:""):'<div class="empty">30일 이내 예정된 일정이 없어요.</div>';
   document.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{ EV_ALL[b.dataset.evm]=!EV_ALL[b.dataset.evm]; renderHome(); });
   $("#feedNote").innerHTML=`갱신 <b>${FEED_UPDATED}</b> · 출처: ${esc(FEED_SOURCE)}`;
@@ -2360,6 +2377,23 @@ function renderGuideBasic(root){
   <div class="note">아이템 그림: PokeMiners · 포켓몬 그림: PokeAPI</div>`;
 }
 
+// ===== 이벤트 자세히 보기 (data/event-info.json, v3.17) =====
+let EVINFO=[];
+const evInfoOf=t=>EVINFO.find(x=>x.match&&String(t||"").includes(x.match));
+const infoBtn=t=>evInfoOf(t)?`<button class="evinfo-b" data-evi="${esc(evInfoOf(t).match)}">자세히 ▾</button>`:"";
+function showEvInfo(key){
+  const it=EVINFO.find(x=>x.match===key); if(!it) return;
+  const k2id=n=>n2id(n), recNames=c=>{ const r=c?.rec; return r?[r.e?.f,r.e?.c,r.n?.f,r.n?.c].filter(Boolean):[]; };
+  const rows=(it.moves||[]).map(([n,mv,k])=>{ const id=k2id(n), c=id&&CARDS[id], best=c?TL(c,"raid","n")[0]:null, rec=recNames(c).includes(mv);
+    return `<div class="evim"${id?` data-poke="${esc(id)}"`:""}>${id?SPRITE(id):""}<div class="nm"><b>${esc(n)}</b><span>${k==="f"?"노말기":"스페셜어택"} <b class="mv">${esc(mv)}</b>${rec?' <i class="rk">★ 추천 기술</i>':""}</span></div>${best?`<div class="tr">${TB(best.t)}<small>레이드</small></div>`:""}</div>`; }).join("");
+  const m=document.createElement("div"); m.className="shotmodal";
+  m.innerHTML=`<div class="shotbox evibox"><h3>${esc(it.title||it.match)}</h3>${(it.lines||[]).map(l=>`<p>${esc(l)}</p>`).join("")}
+    ${rows?`<div class="evisec">진화하면 배우는 특별 기술 <span>${it.moves.length}종</span></div><div class="evilist">${rows}</div><p class="evinote">★ = 우리 사이트 포켓몬 카드의 추천 기술 · 배지 = 그 포켓몬의 레이드 최고 티어. 누르면 포켓몬 카드로.</p>`:""}
+    <div class="shotbtns"><button data-x>닫기</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick=e=>{ if(e.target===m||e.target.closest("[data-x]")){ m.remove(); return; } const pk=e.target.closest("[data-poke]"); if(pk){ m.remove(); } };
+}
+
 // ===== 업데이트 (게임 데이터 변경 기록, data/changes.json — 빌드 스크립트가 매일 비교해서 씀) =====
 let CHG=null, UPD_ALL=false, UPD_TIER={};
 const UPD_KIND=[["mon","새 포켓몬",/^새 포켓몬: /],["move","새 기술",/^새 기술: /],["plus","메가 플러스 기술",null],["ready","레이드 수치 생김",null],["learn","배우는 기술 변화",null],["num","기술 수치 변경",/^기술 수치 변경: /],["tier","티어 변동",null],["start","",null]];
@@ -2455,6 +2489,7 @@ fetch("data/events.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=
 }).catch(()=>{ EVENTS=FALLBACK_EVENTS; renderHome(); });
 fetch("data/rocket.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ ROCKET=j&&Array.isArray(j.list)?j:false; if(hv()==="rocket") renderRocket(); }).catch(()=>{ ROCKET=false; if(hv()==="rocket") renderRocket(); });
 fetch("data/changes.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{ CHG=j; if(hv()==="updates") renderUpdates(); }).catch(()=>{ CHG={log:[]}; if(hv()==="updates") renderUpdates(); });
+fetch("data/event-info.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{ EVINFO=j.items||[]; renderHome(); }).catch(()=>{});
 fetch("data/picks.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{ PICKS=j; renderHome(); }).catch(()=>{});
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f285f8b484c8414c91a5f88bce921438"}'></script><!-- End Cloudflare Web Analytics -->
