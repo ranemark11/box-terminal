@@ -147,5 +147,11 @@
   "title": "선택의 길: 백일몽의 목적지",
   "desc": "원하는 경로를 선택해 진행하는 이벤트",
   "pokemon": []
+ },
+ "winter-marathon-warming-up-2027": {
+  "id": "winter-marathon-warming-up-2027",
+  "title": "겨울 마라톤: 워밍업",
+  "desc": "",
+  "pokemon": []
  }
 }
