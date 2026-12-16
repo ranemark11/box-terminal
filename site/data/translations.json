@@ -153,5 +153,17 @@
   "title": "겨울 마라톤: 워밍업",
   "desc": "",
   "pokemon": []
+ },
+ "holiday-gift-timed-research": {
+  "id": "holiday-gift-timed-research",
+  "title": "홀리데이 선물 시간제한 리서치",
+  "desc": "홀리데이 선물 시간제한 리서치가 진행됩니다.",
+  "pokemon": []
+ },
+ "earn-xp-every-day": {
+  "id": "earn-xp-every-day",
+  "title": "매일 XP 획득 시간제한 리서치",
+  "desc": "매일 XP를 획득할 수 있는 시간제한 리서치가 진행됩니다.",
+  "pokemon": []
  }
 }
