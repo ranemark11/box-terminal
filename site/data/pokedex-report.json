@@ -1,7 +1,7 @@
 {
  "warnings": [
   "PvE 수치 없는 기술 1개: KOWTOW_CLEAVE",
-  "일정의 맥스배틀 포켓몬 중 다이맥스 목록(dynamax.json)에 없는 것: 야돈"
+  "일정의 맥스배틀 포켓몬 중 다이맥스 목록(dynamax.json)에 없는 것: 야돈, 시마사리"
  ],
  "counts": {
   "plusEstimated": [
@@ -998,7 +998,8 @@
   "unknownItems": []
  },
  "dynamaxNotListed": [
-  "야돈"
+  "야돈",
+  "시마사리"
  ],
  "tierCounts": {
   "raid": {
