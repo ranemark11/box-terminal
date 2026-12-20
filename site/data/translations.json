@@ -173,5 +173,11 @@
   "pokemon": [
    "인텔리레온"
   ]
+ },
+ "gone-fishing-2027": {
+  "id": "gone-fishing-2027",
+  "title": "낚시하러 가자",
+  "desc": "",
+  "pokemon": []
  }
 }
