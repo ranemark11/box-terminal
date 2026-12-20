@@ -7,6 +7,11 @@
   "name": "box-terminal",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  // 사이트 주소(사용자 도메인). 새 대표 주소 = pyokemongo.ployka.me (2026-12-20), 예전 주소 pogo.hhhpyo.cloud도 계속 열림
+  "routes": [
+    { "pattern": "pyokemongo.ployka.me", "custom_domain": true },
+    { "pattern": "pogo.hhhpyo.cloud", "custom_domain": true }
+  ],
   // 배포 직전에 검색용 정적 페이지(/p/<포켓몬>, /tier/<이름>)와 sitemap.xml을 만듦 (v3.18). 결과물은 저장소에 올리지 않음
   "build": { "command": "node scripts/build-static.mjs" },
   "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
