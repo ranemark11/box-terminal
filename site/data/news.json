@@ -4,42 +4,42 @@
  "items": [
   {
    "tag": "이벤트",
-   "title": "윈터 이벤트 시작",
-   "sum": "홀리데이 의상 덩쿠리·팔데아 우파가 처음 나오고, 색이 다른 탄동도 첫 등장해요. 메가얼음귀신은 슈퍼 맥스와 냉동빔+가 열려요.",
+   "title": "윈터 홀리데이 2026",
+   "sum": "겨울 축제를 맞아 특별한 포켓몬을 만날 수 있어요. 12/25부터 이어지는 홀리데이 선물 리서치도 함께 챙겨 보세요.",
    "when": "12/22(화) 10:00 ~ 12/28(월) 20:00",
-   "url": "https://pokemongo.com/ko/news/winter-holiday-2026",
+   "url": "https://pokemongo.com/en/news/winter-holiday-2026",
    "src": "공식"
   },
   {
    "tag": "이벤트",
-   "title": "새해 이벤트",
-   "sum": "리서치에서 색이 다른 캐이시·에이팜·누리공을 만날 확률이 올라가요. 12/30 03시부터 반짝반짝 교환 수도 55마리로 늘어요.",
-   "when": "12/29(화) 10:00 ~ 1/4(월) 20:00",
-   "url": "https://pokemongo.com/ko/news/new-years-2027",
-   "src": "공식"
-  },
-  {
-   "tag": "커뮤니티 데이",
-   "title": "커뮤니티 데이(복각): 나무지기",
-   "sum": "나무돌이를 나무킹으로 진화시키면 하드플랜트를 배워요. 진화는 그날 21시까지, 잡을 때 XP는 3배예요.",
-   "when": "1/2(토) 14:00 ~ 17:00",
-   "url": "https://pokemongo.com/ko/news/communitydayclassic-treecko-jan-2027",
-   "src": "공식"
-  },
-  {
-   "tag": "다이맥스",
-   "title": "다이맥스 야돈 첫 등장",
-   "sum": "맥스 먼데이에 다이맥스 야돈이 처음 나와요. 1/17까지 맥스배틀에서 만날 수 있어요.",
-   "when": "1/11(월) 06:00 ~ 21:00",
-   "url": "https://leekduck.com/events/max-mondays-2027-01-11/",
+   "title": "랑딸랑 알부화의 날",
+   "sum": "랑딸랑이 나오는 알부화의 날이에요. 부화 거리가 남은 알을 미리 준비해 두면 좋아요.",
+   "when": "12/26(토) 11:00 ~ 17:00",
+   "url": "https://leekduck.com/events/hatch-day-december-2026/",
    "src": "LeekDuck"
   },
   {
-   "tag": "다이맥스",
-   "title": "거다이맥스 인텔리레온 다시 등장",
-   "sum": "모든 파워스폿에서 거다이맥스 배틀이 열리고, 맥스 파티클을 8배로 받아요.",
-   "when": "1/17(일) 14:00 ~ 17:00",
-   "url": "https://pokemongo.com/ko/news/gmax-inteleon-returns",
+   "tag": "이벤트",
+   "title": "새해 2027 이벤트",
+   "sum": "2027년 새해를 맞아 열리는 이벤트예요. 12/29부터 1/4까지 이어지니 기간을 확인해 두세요.",
+   "when": "12/29(화) 10:00 ~ 1/4(월) 20:00",
+   "url": "https://pokemongo.com/en/news/new-years-2027",
+   "src": "공식"
+  },
+  {
+   "tag": "이벤트",
+   "title": "GO 패스: 12월",
+   "sum": "12월 GO 패스 보상이 나왔어요. 1/5 오전 10시까지 이어지니 보상을 놓치지 않게 확인해 보세요.",
+   "when": "12/01(화) 10:00 ~ 1/5(화) 10:00",
+   "url": "https://pokemongo.com/news/go-pass-december-2026",
+   "src": "공식"
+  },
+  {
+   "tag": "레이드",
+   "title": "복제 포켓몬의 특별 레이드 날",
+   "sum": "복제 포켓몬이 다시 등장하는 특별 레이드 날이에요. 날짜와 대상 포켓몬은 공지에서 확인해 주세요.",
+   "when": "",
+   "url": "https://pokemongo.com/news/clone-special-raid-day-2026",
    "src": "공식"
   }
  ]
