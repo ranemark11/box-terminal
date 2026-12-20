@@ -66,15 +66,20 @@ async function callClaude(prompt) {
   const tools = [{ type: "web_search_20250305", name: "web_search", max_uses: MAX_SEARCH, allowed_domains: DOMAINS }];
   const messages = [{ role: "user", content: prompt }];
   const content = []; let usage = { in: 0, out: 0, search: 0 }, last;
-  for (let turn = 0; turn < 4; turn++) {
+  const post = async (msgs, withTools) => {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "content-type": "application/json", "x-api-key": KEY, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 4000, tools, messages }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 8000, messages: msgs, ...(withTools ? { tools } : {}) }),
     });
     const body = await res.text();
     if (!res.ok) throw new Error(`Claude API ${res.status}: ${body.slice(0, 400)}`);
-    last = JSON.parse(body);
+    const j = JSON.parse(body);
+    console.log(`  응답: stop=${j.stop_reason} · 블록 ${(j.content || []).map(b => b.type).join(",") || "없음"}`);
+    return j;
+  };
+  for (let turn = 0; turn < 6; turn++) {
+    last = await post(messages, true);
     content.push(...(last.content || []));
     usage.in += last.usage?.input_tokens || 0; usage.out += last.usage?.output_tokens || 0;
     usage.search += last.usage?.server_tool_use?.web_search_requests || 0;
@@ -82,6 +87,21 @@ async function callClaude(prompt) {
     // 검색이 길어져 잠깐 멈춘 경우: 받은 내용을 그대로 돌려보내 이어서 하게 함
     if (messages.length === 1) messages.push({ role: "assistant", content: last.content });
     else messages[1].content.push(...last.content);
+  }
+  // 검색만 하고 답(JSON)을 안 쓴 채 끝난 경우: 검색 결과에서 확인한 내용을 글로 넘겨 한 번 더 요청(검색 없이)
+  const hasJson = content.some(b => b.type === "text" && /<json>[\s\S]*<\/json>/.test(b.text));
+  if (!hasJson) {
+    const found = [];
+    for (const b of content) if (b.type === "web_search_tool_result" && Array.isArray(b.content))
+      for (const r of b.content) if (r?.url) found.push(`- ${r.title || ""} | ${r.url}${r.page_age ? " | " + r.page_age : ""}`);
+    const notes = content.filter(b => b.type === "text").map(b => b.text).join("\n").slice(0, 6000);
+    console.log(`  JSON이 없어 다시 요청 (검색 결과 ${found.length}개)`);
+    if (found.length) {
+      const again = await post([{ role: "user", content: `${prompt}\n\n## 이미 검색해서 찾은 페이지 (제목 | 주소)\n${found.slice(0, 60).join("\n")}\n\n## 검색하며 적어 둔 메모\n${notes || "(없음)"}\n\n더 검색하지 말고, 위 페이지 제목과 메모로 **확인되는 것만** 골라 <json></json>으로 답하세요. 날짜·시간을 확인하지 못한 항목은 when을 빈 문자열로 두세요.` }], false);
+      content.push(...(again.content || []));
+      usage.in += again.usage?.input_tokens || 0; usage.out += again.usage?.output_tokens || 0;
+      last = again;
+    }
   }
   return { content, usage, stop_reason: last?.stop_reason };
 }
