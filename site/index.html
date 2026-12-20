@@ -2,17 +2,19 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- 예전 주소(pogo.hhhpyo.cloud)로 오면 새 주소로 (v3.20). 초대 링크의 #뒤도 그대로 넘김 -->
+<script>if(location.hostname==="pogo.hhhpyo.cloud")location.replace("https://pyokemongo.ployka.me"+location.pathname+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트</title>
 <meta name="google-site-verification" content="6oUE4OEi5ATINvFV_nLMTyTF21vU4giTNQns-dwpp5U" />
 <meta name="naver-site-verification" content="aee6a7a18dde1aaafcabb3574a2899e8093d0703" />
 <meta name="description" content="표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트. 레이드·다이맥스·배틀리그 티어리스트, 포켓몬별 추천 스킬과 100% CP, 상성표, 로켓단 공략, 매일 갱신되는 이벤트 일정과 새 소식.">
 <meta name="keywords" content="표켓몬고, PYOkemongo, 포켓몬고, 티어리스트, 레이드, 다이맥스, 배틀리그, 상성표">
-<link rel="canonical" href="https://pogo.hhhpyo.cloud/">
+<link rel="canonical" href="https://pyokemongo.ployka.me/">
 <!-- 링크 미리보기 (카카오톡·메신저·SNS) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PYOkemongo">
-<meta property="og:url" content="https://pogo.hhhpyo.cloud/">
+<meta property="og:url" content="https://pyokemongo.ployka.me/">
 <meta property="og:title" content="표켓몬고 티어리스트(PYOkemongo)">
 <meta property="og:description" content="포켓몬고 정보 사이트">
 <meta property="og:image" content="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png">
@@ -26,7 +28,7 @@
 <link rel="icon" type="image/png" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"표켓몬고 티어리스트(PYOkemongo)","alternateName":["PYOkemongo","표켓몬고"],"url":"https://pogo.hhhpyo.cloud/","inLanguage":"ko"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"표켓몬고 티어리스트(PYOkemongo)","alternateName":["PYOkemongo","표켓몬고"],"url":"https://pyokemongo.ployka.me/","inLanguage":"ko"}</script>
 <meta name="theme-color" content="#2b3140">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -768,7 +770,7 @@ body{padding-bottom:86px}
 <body>
 <div class="device">
   <div class="hdr">
-  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.19</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
+  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.20</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
   <div class="hsearch"><form class="search" id="sform"><input id="q" placeholder="포켓몬 검색 (예: 피카츄)" autocomplete="off" enterkeyhint="search"><button>검색</button></form><div class="hsugg" id="hsugg"></div></div>
   </div>
   <div class="screen">
@@ -1790,8 +1792,8 @@ const INVITE_RE=/PYO-(\d{12})-([a-z0-9]{4}-[a-z0-9]{4})/i;
 async function useInvite(text){ const m=String(text||"").match(INVITE_RE); if(!m) return false;
   setMe(await api("login",{method:"POST",body:JSON.stringify({code:m[1],password:m[2].toLowerCase()})})); await syncDown(); if(location.hash!=="#me") go("me"); else renderMe(); return true; }
 function pwBox(title,code,temp){
-  const inv=`PYO-${code}-${temp}`, link=`https://pogo.hhhpyo.cloud/#invite=${inv}`;
-  const msg=`PYOkemongo 초대장이에요!\n아래 링크를 누르면 바로 로그인돼요. 비밀번호만 정하면 끝!\n${link}\n\n링크가 안 열리면 사이트(pogo.hhhpyo.cloud) 로그인 화면에 이 초대 코드를 붙여넣으세요:\n${inv}`;
+  const inv=`PYO-${code}-${temp}`, link=`https://pyokemongo.ployka.me/#invite=${inv}`;
+  const msg=`PYOkemongo 초대장이에요!\n아래 링크를 누르면 바로 로그인돼요. 비밀번호만 정하면 끝!\n${link}\n\n링크가 안 열리면 사이트(pyokemongo.ployka.me) 로그인 화면에 이 초대 코드를 붙여넣으세요:\n${inv}`;
   const m=document.createElement("div"); m.className="shotmodal";
   m.innerHTML=`<div class="shotbox"><p>${esc(title)}</p><div class="tmppw" style="font-size:19px;letter-spacing:1px;word-break:break-all">${esc(inv)}</div><p class="sknote">이 화면을 닫으면 다시 볼 수 없어요. 복사해서 친구에게 보내 주세요. 친구는 링크를 누르거나 초대 코드를 붙여넣으면 바로 시작해요.</p>
     <div class="shotbtns"><button data-share data-cp="msg">초대장(링크 포함) 복사</button><button data-cp="inv">초대 코드만 복사</button><button data-x>닫기</button></div></div>`;

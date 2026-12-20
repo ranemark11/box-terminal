@@ -647,7 +647,7 @@ async function main() {
   // 알림용 글 (Actions가 GitHub 이슈로 올림; 티어 변동만 있으면 알림 안 함)
   const notable = items.filter(i => i.k !== "tier");
   if (notable.length && process.env.RUNNER_TEMP)
-    await writeFile(process.env.RUNNER_TEMP + "/pyo-changes.md", `${today} 게임 데이터에서 바뀐 점이에요. 사이트 업데이트 페이지: https://pogo.hhhpyo.cloud/#updates\n\n` + items.map(i => "- " + i.txt).join("\n") + "\n");
+    await writeFile(process.env.RUNNER_TEMP + "/pyo-changes.md", `${today} 게임 데이터에서 바뀐 점이에요. 사이트 업데이트 페이지: https://pyokemongo.ployka.me/#updates\n\n` + items.map(i => "- " + i.txt).join("\n") + "\n");
 
   const json = JSON.stringify(out);
   await writeFile("site/data/pokedex.json", json);

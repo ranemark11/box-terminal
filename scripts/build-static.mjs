@@ -5,7 +5,7 @@
 // Node 20, 외부 패키지 없음. 실행: node scripts/build-static.mjs
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 
-const BASE = "https://pogo.hhhpyo.cloud";
+const BASE = "https://pyokemongo.ployka.me";
 const SITE = "표켓몬고(PYOkemongo)";
 const TYPES = ["normal","fire","water","grass","electric","ice","fighting","poison","ground","flying","psychic","bug","rock","ghost","dragon","dark","steel","fairy"];
 const TKO = {normal:"노말",fire:"불꽃",water:"물",grass:"풀",electric:"전기",ice:"얼음",fighting:"격투",poison:"독",ground:"땅",flying:"비행",psychic:"에스퍼",bug:"벌레",rock:"바위",ghost:"고스트",dragon:"드래곤",dark:"악",steel:"강철",fairy:"페어리"};
@@ -62,6 +62,7 @@ function page({ path, title, desc, image, body, crumbs }) {
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>if(location.hostname==="pogo.hhhpyo.cloud")location.replace("${BASE}"+location.pathname+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">

@@ -15,7 +15,8 @@
 
 ## 배포·호스팅
 - 저장소: `ranemark11/box-terminal` (public), 브랜치 `main`
-- 사이트: Cloudflare Workers 정적 배포 → **대표 주소 `https://pogo.hhhpyo.cloud`** (사용자 도메인)
+- 사이트: Cloudflare Workers 정적 배포 → **대표 주소 `https://pyokemongo.ployka.me`** (사용자 도메인, v3.20 · 2026-12-20에 바꿈)
+  - 예전 주소 `https://pogo.hhhpyo.cloud`도 계속 연결돼 있고, 열면 화면 맨 처음 스크립트가 새 주소로 넘김(주소 뒤 `#…` 유지 → 예전 초대 링크도 동작). 두 주소 모두 `wrangler.jsonc`의 `routes`(custom_domain)로 연결. **로그인·브라우저 저장(최근 검색 등)은 주소별로 따로**라 회원은 새 주소에서 한 번 다시 로그인해야 함(포켓몬 데이터는 서버에 있어 그대로).
   - 기본 주소 `https://box-terminal.pyoages.workers.dev` (계정 `pyoages`)도 동작하지만, canonical·og:url·sitemap·robots는 대표 주소 기준.
   - `wrangler.jsonc`가 `site/` 폴더를 그대로 공개. `main`에 push하면 Cloudflare가 자동 재배포.
 - 비용: 전부 무료 범위 (GitHub Actions public 무제한, Cloudflare 정적 요청 무제한, Gemini 무료 등급).
@@ -24,7 +25,7 @@
   두 워크플로는 `concurrency: data-commit`으로 겹치지 않게 되어 있음.
 
 ## 파일 구조
-- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.19"
+- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.20"
 - `src/worker.js` — 서버(Cloudflare Worker). `/api/*`만 처리(로그인·서버 저장·관리자), 나머지는 site/ 정적 파일. D1 `pyo-db`(바인딩 `DB`)
 - `wrangler.jsonc` — `main: src/worker.js`, assets `./site`(`run_worker_first: ["/api/*"]`), D1 database_id `48d803c7-…`
 - `site/_headers` — 정적 파일 보안 헤더(CSP·X-Frame-Options 등). 새 외부 주소(글꼴·이미지·스크립트)를 쓰면 CSP에도 추가해야 함. 인라인 스크립트라 `unsafe-inline` 허용 상태
@@ -62,7 +63,7 @@
   - `site/sw.js`: 앱 화면(`/`)만 `/` 저장본으로 묶고 정적 페이지는 각자 주소로 저장(v3.18, 캐시 이름 `pyo-cache-v2`).
   - index.html `<head>`에 WebSite JSON-LD, `<noscript>`에 티어·도감 링크.
 - 네이버 서치어드바이저 소유 확인 메타 태그(`naver-site-verification`)가 `<head>`에 있음 — 지우지 말 것.
-- 구글 서치 콘솔 소유 확인 메타 태그(`google-site-verification`, v3.19, 속성 `https://pogo.hhhpyo.cloud/`, 계정 ranemark11)도 `<head>`에 있음 — 지우지 말 것. sitemap.xml 제출함(2026-12-20).
+- 구글 서치 콘솔 소유 확인 메타 태그(`google-site-verification`, v3.19, 속성 `https://pyokemongo.ployka.me/`와 예전 `https://pogo.hhhpyo.cloud/`, 계정 ranemark11)도 `<head>`에 있음 — 지우지 말 것. sitemap.xml 제출함(2026-12-20).
 - 카카오톡은 미리보기를 캐시함 → 바꾼 뒤 예전 모습이면 카카오 개발자 사이트의 OG 캐시 초기화 도구 사용.
 - 방문 통계: Cloudflare Web Analytics 스크립트가 `</body>` 앞에 있음 (토큰 포함) — 지우지 말 것. 통계는 Cloudflare 대시보드 → Web Analytics.
 
@@ -116,7 +117,7 @@
 - 일정 판정: 필수 = S 등급(S+·S·S-), 추천 = A 등급. 강화 효율 필터 "[S/A/B/C] 티어 이상" = 그 글자의 가장 낮은 칸 이상(`TIER_MIN` 82/64/46/28, 기준 점수 대비).
 
 ## 화면 구성 (v3.0: 위 검색창 + 아래 탭 5개)
-- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.19** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
+- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.20** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
 - **아래 고정 탭 5개**(`#tabbar`, `data-nav`) → 하위 탭(밑줄형 `#subnav`)은 `GROUPS`:
   - **카드**(`pokemon`): 포켓몬 검색(`#card`, 첫 화면) / 도감(`#dex`)
   - **티어**(`tier`): 레이드(`#raid`) / 다이맥스(`#dmax`) / 배틀리그(`#pvp`). 레이드·다이맥스(딜러·탱커)는 처음에 **"전체 티어리스트"**(맨 위 큰 ★ 버튼, 100줄씩 더 보기, 줄마다 타입 칩), 타입을 고르면 그 타입 순위표.
@@ -245,7 +246,7 @@
 - 시험: `BRIEF_MOCK=응답.json node scripts/daily-brief.mjs`(API를 부르지 않고 그 파일을 응답으로 씀).
 
 ## 최신 버전·앱 설치 (v3.15)
-- **최신 버전 보장**: `site/version.json` `{"v":"3.19"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
+- **최신 버전 보장**: `site/version.json` `{"v":"3.20"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
 - **앱(PWA)**: `site/manifest.webmanifest`(standalone, start_url `/?app=1`), `site/sw.js`(네트워크 먼저 → 실패 때만 저장본, 오프라인 대비. `/api/*`·version.json은 안 건드림, https에서만 등록). 더보기의 "📲 앱으로 설치": 안드로이드 크롬은 설치 창(`beforeinstallprompt`), 아이폰·아이패드는 Safari 공유 → 홈 화면에 추가 안내, 삼성 인터넷 안내.
 - **아이콘**: `scripts/make-icons.py`(GitHub Actions `make-icons.yml`, 스크립트 바뀔 때·수동 실행)가 사이트 대표 이미지(PokeAPI 피카츄 공식 그림)를 단말기 화면색 배경(격자+민트 빛)에 얹어 `site/icons/`(icon-192·512, maskable-512, apple-touch-icon 180, favicon-48) 생성. Claude 작업 환경은 외부 이미지를 못 받아서 Actions에서 만듦.
 
