@@ -1,0 +1,3 @@
+# 배포할 때 만들어지는 검색용 정적 페이지 (scripts/build-static.mjs)
+site/p/
+site/tier/

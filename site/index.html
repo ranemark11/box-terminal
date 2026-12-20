@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트</title>
 <meta name="naver-site-verification" content="aee6a7a18dde1aaafcabb3574a2899e8093d0703" />
-<meta name="description" content="표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트. 포켓몬 카드 검색, 상성표, 레이드·다이맥스·배틀리그 티어리스트, 이벤트 일정.">
+<meta name="description" content="표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트. 레이드·다이맥스·배틀리그 티어리스트, 포켓몬별 추천 스킬과 100% CP, 상성표, 로켓단 공략, 매일 갱신되는 이벤트 일정과 새 소식.">
 <meta name="keywords" content="표켓몬고, PYOkemongo, 포켓몬고, 티어리스트, 레이드, 다이맥스, 배틀리그, 상성표">
 <link rel="canonical" href="https://pogo.hhhpyo.cloud/">
 <!-- 링크 미리보기 (카카오톡·메신저·SNS) -->
@@ -25,6 +25,7 @@
 <link rel="icon" type="image/png" href="/icons/favicon-48.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"표켓몬고 티어리스트(PYOkemongo)","alternateName":["PYOkemongo","표켓몬고"],"url":"https://pogo.hhhpyo.cloud/","inLanguage":"ko"}</script>
 <meta name="theme-color" content="#2b3140">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -415,6 +416,13 @@ details[open].mecard summary{margin-bottom:8px}
 .st.live::before{content:"● ";}
 .st.soon{border-color:var(--amber);color:var(--amber)}
 .tdrow.done{opacity:.45}
+.nrow{display:block;border-left:3px solid var(--amber);background:rgba(0,0,0,.26);border-radius:0 9px 9px 0;padding:8px 10px;margin-bottom:5px;color:inherit;text-decoration:none}
+.nrow b{display:block;font-size:13.5px;line-height:1.35}
+.nrow .ntag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:var(--amber);color:#0b2124;font-weight:700;margin-right:5px;vertical-align:1px}
+.nrow .nsum{display:block;font-size:12.5px;line-height:1.5;color:var(--ink);opacity:.9;margin-top:3px}
+.nrow .nmeta{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--dim);margin-top:4px}
+.nrow .nmeta i{font-style:normal;color:var(--amber);white-space:nowrap}
+.nnote{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.5}
 .cat2{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:var(--ec);color:#0b2124;font-weight:700;margin-right:5px;vertical-align:1px}
 /* 진행 중인 이벤트: 칸 (v3.15) */
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
@@ -759,7 +767,7 @@ body{padding-bottom:86px}
 <body>
 <div class="device">
   <div class="hdr">
-  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.17</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
+  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.18</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
   <div class="hsearch"><form class="search" id="sform"><input id="q" placeholder="포켓몬 검색 (예: 피카츄)" autocomplete="off" enterkeyhint="search"><button>검색</button></form><div class="hsugg" id="hsugg"></div></div>
   </div>
   <div class="screen">
@@ -771,6 +779,10 @@ body{padding-bottom:86px}
       <div class="panel today" style="margin-top:0">
         <h3>오늘 <span class="hsub" id="todayLabel"></span></h3>
         <div id="evToday"></div>
+      </div>
+      <div class="panel news" id="newsPanel" hidden>
+        <h3>새 소식 <span class="hsub" id="newsDate"></span></h3>
+        <div id="newsList"></div>
       </div>
       <div class="panel hot">
         <h3>지금 잡을 포켓몬 <span class="vlegend"><span class="vt vmust">필수</span>S <span class="vt vrec">추천</span>A</span></h3>
@@ -821,6 +833,7 @@ body{padding-bottom:86px}
 
   </div>
 </div>
+<noscript><p style="padding:16px;color:#bff7de">표켓몬고(PYOkemongo) — 포켓몬고 티어리스트 · 도감 · 일정. <a href="/tier/raid">레이드 티어리스트</a> · <a href="/tier/dmax">다이맥스 티어리스트</a> · <a href="/p/">포켓몬 도감</a></p></noscript>
 <nav class="tabbar" id="tabbar"><div class="moremenu" id="moremenu" hidden></div><div class="tabbar-in">
   <button data-nav="pokemon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/></svg>카드</button>
   <button data-nav="tier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>티어</button>
@@ -1070,7 +1083,7 @@ function eventPicks(list,skip){
   const vo=x=>{ const j=judge(x.id,x.cat==="max"?"max":x.cat==="shadow"?"shadow":"raid"); return j?.v==="must"?0:j?.v==="rec"?1:2; };
   return out.sort((a,b)=>vo(a)-vo(b));
 }
-let EV_ALL={now:false,next:false,soon:false}, PICKS=null;
+let EV_ALL={now:false,next:false,soon:false,news:false}, PICKS=null;
 // 추천 목록용 다이맥스 티어 (거다이맥스 제외): 최종 진화형의 다이맥스 딜러·탱커 중 높은 쪽
 function dmaxPickTier(id){
   const c=CARDS[id]; if(!c||!DEX) return null;
@@ -1092,6 +1105,24 @@ function renderPickLists(now){
     const spBox=sp.length?`<div class="plsub">특별 · 수집 추천</div><div class="mini">${sp.map(n=>tile(n,n2id(n),'<span class="tb mct sp">특별</span>')).join("")}</div>`:"";
     return `<div class="plist"><div class="plh">${esc(l.title)}${l.end?` <span>· ~${fmtD(kst(P(l.end)))}</span>`:""}</div>
       ${spBox}${sp.length&&ids.length?`<div class="plsub">${mx?"다이맥스 티어순":"그 밖의 포켓몬"}</div>`:""}<div class="mini">${ids.map(([n,id,d])=>tile(n,id,d?TB(d.t).replace('class="tb','class="tb mct'):"")).join("")}</div></div>`; }).join("");
+}
+// ===== 새 소식 (v3.18): 매일 Claude가 공식 발표를 확인해 요약한 것(site/data/news.json). 누르면 원문으로 =====
+let NEWS=null;
+function renderNews(){
+  const box=$("#newsPanel"); if(!box) return;
+  const ok=u=>/^https:\/\/([a-z0-9-]+\.)*(pokemongo\.com|pokemongolive\.com|leekduck\.com)\//i.test(u);
+  const items=(NEWS&&Array.isArray(NEWS.items)?NEWS.items:[]).filter(x=>x&&x.title&&ok(x.url));
+  // 일주일 넘게 갱신이 안 됐으면 낡은 소식이라 숨김
+  if(!items.length||daysOld(NEWS.updated)>7){ box.hidden=true; return; }
+  const shown=EV_ALL.news?items:items.slice(0,3), md=String(NEWS.updated||"").slice(5).replace("-","/");
+  $("#newsDate").textContent=md?`· ${md} 확인`:"";
+  $("#newsList").innerHTML=shown.map(x=>`<a class="nrow" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">
+    <b><span class="ntag">${esc(x.tag||"소식")}</span>${esc(x.title)}</b><span class="nsum">${esc(x.sum||"")}</span>
+    <span class="nmeta"><span>${esc(x.when||"")}</span><i>${esc(x.src||"출처")} 원문 ›</i></span></a>`).join("")
+    +(items.length>3?`<button class="evmore" data-evm="news">${EV_ALL.news?"접기":`전체 보기 (${items.length})`}</button>`:"")
+    +`<div class="nnote">공식 발표를 AI가 요약했어요. 정확한 내용은 원문에서 확인해 주세요.</div>`;
+  box.hidden=false;
+  box.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{ EV_ALL.news=!EV_ALL.news; renderNews(); });
 }
 function renderHome(){
   const today=()=>{ const k=kst(new Date()); $("#today").textContent=`${k.getFullYear()}.${String(k.getMonth()+1).padStart(2,"0")}.${String(k.getDate()).padStart(2,"0")}`; };
@@ -1144,7 +1175,8 @@ function renderHome(){
     if(dl!==lastDay){ html+=`<div class="day">${dl}<span>${untilText(a-now)}</span></div>`; lastDay=dl; }
     html+=`<div class="row" style="--ec:${cc}"><div class="tm">${hm(a)}${short(e)?"":`<small><br>~${fmtD(kst(b))}</small>`}</div><div><span class="cat2">${cl}</span>${esc(t)}${qBtn(cat,t)}${infoBtn(t)}</div></div>`; }
   $("#evNext").innerHTML=upc.length?html+(upc.length>8?`<button class="evmore" data-evm="next">${EV_ALL.next?"접기":`전체 보기 (${upc.length})`}</button>`:""):'<div class="empty">30일 이내 예정된 일정이 없어요.</div>';
-  document.querySelectorAll("[data-evm]").forEach(b=>b.onclick=()=>{ EV_ALL[b.dataset.evm]=!EV_ALL[b.dataset.evm]; renderHome(); });
+  document.querySelectorAll("#v-home [data-evm]").forEach(b=>b.onclick=()=>{ EV_ALL[b.dataset.evm]=!EV_ALL[b.dataset.evm]; renderHome(); });
+  renderNews();
   $("#feedNote").innerHTML=`갱신 <b>${FEED_UPDATED}</b> · 출처: ${esc(FEED_SOURCE)}`;
 }
 
@@ -2422,7 +2454,7 @@ function toggleMore(){
   const m=$("#moremenu"); if(!m) return; if(!m.hidden){ closeMore(); return; }
   const v=hv(), row=(k,t,d)=>`<button class="mmrow${v===k?" on":""}" data-go="${k}"><b>${t}</b><span>${d}</span></button>`;
   m.innerHTML=`<div class="mmbox">
-    ${row("home","일정","지금 잡을 포켓몬 · 진행 중인 이벤트")}
+    ${row("home","일정","새 소식 · 지금 잡을 포켓몬 · 이벤트")}
     ${row("guide","왕초보 가이드","처음 시작했다면 이것만")}
     ${row("intro","회원 기능 소개","내 포켓몬 기준 추천 기능")}
     ${row("updates","업데이트","새 기술 · 바뀐 기술 · 티어 변동")}
@@ -2490,6 +2522,7 @@ fetch("data/events.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=
 fetch("data/rocket.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{ ROCKET=j&&Array.isArray(j.list)?j:false; if(hv()==="rocket") renderRocket(); }).catch(()=>{ ROCKET=false; if(hv()==="rocket") renderRocket(); });
 fetch("data/changes.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{ CHG=j; if(hv()==="updates") renderUpdates(); }).catch(()=>{ CHG={log:[]}; if(hv()==="updates") renderUpdates(); });
 fetch("data/event-info.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{ EVINFO=j.items||[]; renderHome(); }).catch(()=>{});
+fetch("data/news.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{ NEWS=j; renderNews(); }).catch(()=>{});
 fetch("data/picks.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{ PICKS=j; renderHome(); }).catch(()=>{});
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f285f8b484c8414c91a5f88bce921438"}'></script><!-- End Cloudflare Web Analytics -->

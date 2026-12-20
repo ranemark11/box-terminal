@@ -24,7 +24,7 @@
   두 워크플로는 `concurrency: data-commit`으로 겹치지 않게 되어 있음.
 
 ## 파일 구조
-- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.17"
+- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.18"
 - `src/worker.js` — 서버(Cloudflare Worker). `/api/*`만 처리(로그인·서버 저장·관리자), 나머지는 site/ 정적 파일. D1 `pyo-db`(바인딩 `DB`)
 - `wrangler.jsonc` — `main: src/worker.js`, assets `./site`(`run_worker_first: ["/api/*"]`), D1 database_id `48d803c7-…`
 - `site/_headers` — 정적 파일 보안 헤더(CSP·X-Frame-Options 등). 새 외부 주소(글꼴·이미지·스크립트)를 쓰면 CSP에도 추가해야 함. 인라인 스크립트라 `unsafe-inline` 허용 상태
@@ -41,6 +41,9 @@
 - `.github/workflows/build-pokedex.yml` — **매일** 04:47 KST(v3.12, 예전엔 매주 월) + 스크립트/dynamax.json 변경 시. 내용이 같으면 pokedex.json을 안 바꿈(날짜도 그대로). 바뀐 기술·포켓몬이 있으면 GitHub **이슈**를 자동으로 올려 사용자(ranemark11)에게 알림(`issues: write`, 티어 변동만 있으면 알림 안 함)
 - `site/data/changes.json` — 게임 데이터 변경 기록(자동, 업데이트 페이지용): `{checked, waiting:[{n,m}], log:[{d, items:[{k,id?,txt}]}]}` 최근 60일치. k = mon/move/plus/ready/learn/num/tier/start
 - `scripts/state/snapshot.json` — 지난번 기술·배우는 기술·플러스 기술 상태(자동, 비교용). 지우면 다음 빌드가 "추적 시작"부터 다시 함
+- `scripts/daily-brief.mjs` + `.github/workflows/daily-brief.yml` — (v3.18) **매일 소식 점검**, 05:07 KST. 아래 "매일 소식 점검" 참고
+- `site/data/news.json` — 일정 화면 "새 소식"(자동 생성, 매일). `scripts/state/brief-state.json` = 이미 올린 제안 기록(자동)
+- `scripts/build-static.mjs` — (v3.18) 검색용 정적 페이지 생성. **배포할 때 Cloudflare가 실행**(`wrangler.jsonc`의 `build.command`). 아래 "검색·링크 미리보기" 참고
 - `.github/workflows/update-events.yml` — 매일 04:17 KST + 스크립트 변경 시. 시크릿 `GEMINI_API_KEY` 사용
 
 ## 작업 환경 메모 (Claude)
@@ -53,6 +56,11 @@
 - index.html `<head>`: description, Open Graph(카카오톡 등 미리보기), twitter 카드, 아이콘.
   미리보기 제목 "표켓몬고 티어리스트(PYOkemongo)"(표 맞음), 설명 "포켓몬고 정보 사이트", 이미지 = PokeAPI 피카츄 공식 아트워크.
 - `site/robots.txt`, `site/sitemap.xml`. 탭 제목(`<title>`) = "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트".
+- **검색용 정적 페이지(v3.18)**: 본체는 `#주소` 한 화면이라 검색 엔진이 포켓몬별 내용을 못 읽음 → `scripts/build-static.mjs`가 pokedex.json으로 `site/p/<id>.html`(포켓몬별: 티어 요약·추천 스킬·100% CP·상성·티어 상세·진화, "카드 전체 보기 ›" → `/#p=<id>`), `site/p/index.html`(도감 목록), `site/tier/*.html`(raid·dmax 전체, `raid-<타입>`·`dmax-<타입>`, `pvp-great|ultra|master`), `site/sitemap.xml`을 만듦. 주소는 `/p/garchomp`, `/tier/raid-fire`처럼 확장자 없이.
+  - **저장소에 올리지 않음**(`.gitignore`의 `site/p/`·`site/tier/`). 푸시할 때마다 Cloudflare 배포가 `node scripts/build-static.mjs`를 먼저 돌림 → 데이터가 바뀌면 자동으로 따라감. 실패해도 본체 배포는 계속됨(정적 페이지만 빠짐, 저장소의 기본 sitemap 사용).
+  - 페이지 모양은 스크립트 안 `CSS`(본체와 따로, 가벼운 한 장짜리). 본체 화면 문구 규칙("보스" 금지 등)은 여기도 같음. 카드에 새 정보를 넣으면 이 스크립트에도 넣을지 확인.
+  - `site/sw.js`: 앱 화면(`/`)만 `/` 저장본으로 묶고 정적 페이지는 각자 주소로 저장(v3.18, 캐시 이름 `pyo-cache-v2`).
+  - index.html `<head>`에 WebSite JSON-LD, `<noscript>`에 티어·도감 링크.
 - 네이버 서치어드바이저 소유 확인 메타 태그(`naver-site-verification`)가 `<head>`에 있음 — 지우지 말 것.
 - 카카오톡은 미리보기를 캐시함 → 바꾼 뒤 예전 모습이면 카카오 개발자 사이트의 OG 캐시 초기화 도구 사용.
 - 방문 통계: Cloudflare Web Analytics 스크립트가 `</body>` 앞에 있음 (토큰 포함) — 지우지 말 것. 통계는 Cloudflare 대시보드 → Web Analytics.
@@ -107,7 +115,7 @@
 - 일정 판정: 필수 = S 등급(S+·S·S-), 추천 = A 등급. 강화 효율 필터 "[S/A/B/C] 티어 이상" = 그 글자의 가장 낮은 칸 이상(`TIER_MIN` 82/64/46/28, 기준 점수 대비).
 
 ## 화면 구성 (v3.0: 위 검색창 + 아래 탭 5개)
-- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.17** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
+- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.18** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
 - **아래 고정 탭 5개**(`#tabbar`, `data-nav`) → 하위 탭(밑줄형 `#subnav`)은 `GROUPS`:
   - **카드**(`pokemon`): 포켓몬 검색(`#card`, 첫 화면) / 도감(`#dex`)
   - **티어**(`tier`): 레이드(`#raid`) / 다이맥스(`#dmax`) / 배틀리그(`#pvp`). 레이드·다이맥스(딜러·탱커)는 처음에 **"전체 티어리스트"**(맨 위 큰 ★ 버튼, 100줄씩 더 보기, 줄마다 타입 칩), 타입을 고르면 그 타입 순위표.
@@ -227,13 +235,21 @@
 - 맨 위 앰버 칸 "레이드 수치 기다리는 기술"(`waiting` = 플러스 기술은 나왔지만 게임 데이터에 레이드 수치가 없는 메가 + 배우는 포켓몬은 있는데 레이드 수치가 없는 일반 기술, 예: 대도각참 도각참). 포켓몬 이름이 있는 줄은 누르면 카드로.
 - 사이트 버전 기록(CHANGELOG.md)은 여기 넣지 않음(사이트 밖 기록용 유지).
 
+## 매일 소식 점검 (v3.18, `scripts/daily-brief.mjs`)
+- 매일 05:07 KST(일정·도감 갱신 뒤) GitHub Actions가 **Claude API**(기본 `claude-haiku-5-5`, 웹 검색 도구 최대 6번, 출처는 `pokemongo.com`·`pokemongolive.com`·`leekduck.com`만 허용)를 불러 공식 소식을 확인.
+  - 비밀값 `ANTHROPIC_API_KEY`(GitHub Secret, **사용자가 직접 넣음 — 채팅으로 받지 않음**). 없으면 아무것도 안 하고 성공으로 끝남. 모델·검색 횟수는 저장소 변수 `BRIEF_MODEL`·`BRIEF_MAX_SEARCH`로 바꿀 수 있음. 예상 비용 한 달 약 3,000~5,000원(검색 1,000번에 10달러 + 토큰 조금).
+- **바로 반영**: `site/data/news.json` `{updated, source, items:[{tag, title, sum, when, url, src}]}`(최대 6개). 일정 화면 "오늘" 아래 **"새 소식"** 칸(`renderNews`, `#newsPanel`: 3개 + 전체 보기, 누르면 원문 새 창, 아래 "공식 발표를 AI가 요약했어요" 문구). 일주일 넘게 갱신이 없으면 칸을 숨김. 화면도 허용된 출처 주소만 링크로 씀.
+- **확인 안 된 정보 막기**: 모델이 적은 주소가 **실제 검색 결과에 나온 주소**일 때만 항목을 받음(아니면 버림). 원문 문장은 베끼지 않고 요약만.
+- **사람 확인 뒤 반영**(사이트에 바로 안 들어감): 다이맥스·거다이맥스 목록에 없는 포켓몬을 찾으면 `scripts/dynamax.json`을 고친 변경 제안(PR, 브랜치 `auto/brief-날짜`)을 올리고, 그 밖의 메모(일정에 없는 이벤트·새 특별 기술 등)는 PR 본문이나 이슈("소식 점검 제안 날짜")로. 같은 제안은 `scripts/state/brief-state.json`에 적어 두고 다시 올리지 않음. PR을 못 만들면(저장소 설정 "Allow GitHub Actions to create and approve pull requests" 꺼짐) 이슈로 대신 올림.
+- 시험: `BRIEF_MOCK=응답.json node scripts/daily-brief.mjs`(API를 부르지 않고 그 파일을 응답으로 씀).
+
 ## 최신 버전·앱 설치 (v3.15)
-- **최신 버전 보장**: `site/version.json` `{"v":"3.17"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
+- **최신 버전 보장**: `site/version.json` `{"v":"3.18"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
 - **앱(PWA)**: `site/manifest.webmanifest`(standalone, start_url `/?app=1`), `site/sw.js`(네트워크 먼저 → 실패 때만 저장본, 오프라인 대비. `/api/*`·version.json은 안 건드림, https에서만 등록). 더보기의 "📲 앱으로 설치": 안드로이드 크롬은 설치 창(`beforeinstallprompt`), 아이폰·아이패드는 Safari 공유 → 홈 화면에 추가 안내, 삼성 인터넷 안내.
 - **아이콘**: `scripts/make-icons.py`(GitHub Actions `make-icons.yml`, 스크립트 바뀔 때·수동 실행)가 사이트 대표 이미지(PokeAPI 피카츄 공식 그림)를 단말기 화면색 배경(격자+민트 빛)에 얹어 `site/icons/`(icon-192·512, maskable-512, apple-touch-icon 180, favicon-48) 생성. Claude 작업 환경은 외부 이미지를 못 받아서 Actions에서 만듦.
 
 ## 홈 (일정)
-- (일정은 더보기 안) 순서(v3.15 개편, "오늘 먼저·한눈에"): **오늘**(`#evToday`, 한국 날짜 기준: 하루 안에 끝나는 짧은 이벤트(레이드 아워 등)는 시간 + 진행 중/N시간 후/끝남, 긴 이벤트는 오늘 시작·오늘 끝만. 긴 레이드·맥스배틀 일정은 빼고) → **지금 잡을 포켓몬**(칸 안쪽 하단에 **추천 목록** `picks.json`, 기간 중에만) → **진행 중인 이벤트**(2열 칸 `.evt`: 분류 · 제목 · D-n/오늘 끝 · 끝나는 날, 레이드·맥스배틀 분류와 짧은 이벤트는 빼고, 6개 + 전체 보기) → **다가오는 일정**(날짜별 묶음 `.evtl`: "12/5 (토) D-3" 아래 시간 + 분류 + 제목, 8개 + 전체 보기) → **곧 나오는 포켓몬**(30일, 4개 + "전체 보기", 맨 아래로 내림). 잡을 포켓몬 줄의 티어 설명은 높은 2개 + "외 N", 진화 이름도 3개 + "외 N"(이브이처럼 길어지지 않게).
+- (일정은 더보기 안) 순서(v3.15 개편, "오늘 먼저·한눈에"): **오늘** → **새 소식**(v3.18, 위 "매일 소식 점검") → 이하 같음. **오늘**(`#evToday`, 한국 날짜 기준: 하루 안에 끝나는 짧은 이벤트(레이드 아워 등)는 시간 + 진행 중/N시간 후/끝남, 긴 이벤트는 오늘 시작·오늘 끝만. 긴 레이드·맥스배틀 일정은 빼고) → **지금 잡을 포켓몬**(칸 안쪽 하단에 **추천 목록** `picks.json`, 기간 중에만) → **진행 중인 이벤트**(2열 칸 `.evt`: 분류 · 제목 · D-n/오늘 끝 · 끝나는 날, 레이드·맥스배틀 분류와 짧은 이벤트는 빼고, 6개 + 전체 보기) → **다가오는 일정**(날짜별 묶음 `.evtl`: "12/5 (토) D-3" 아래 시간 + 분류 + 제목, 8개 + 전체 보기) → **곧 나오는 포켓몬**(30일, 4개 + "전체 보기", 맨 아래로 내림). 잡을 포켓몬 줄의 티어 설명은 높은 2개 + "외 N", 진화 이름도 3개 + "외 N"(이브이처럼 길어지지 않게).
 - **잡을 포켓몬 판정**(`judge`): 일정의 레이드·메가·맥스배틀·그림자 포켓몬(레이드 아워 제외)마다 최종 진화 기준 최고 티어로
   **필수 = SS·S**(분홍 태그), **추천 = A·B**(앰버 테두리), 그 외는 흐리게. 맥스배틀은 다이맥스 딜러(카드 티어)·탱커(`tankBest`, 타입별 탱커 티어 중 최고),
   레이드는 레이드 티어(그림자 레이드는 그림자 기준, 메가는 메가 행 포함). 배틀 티어가 SS·S면 참고로 덧붙임(판정엔 미반영).
@@ -261,12 +277,13 @@
   빌드 때 일정의 맥스배틀 포켓몬 중 목록에 없는 것은 report `dynamaxNotListed` + 경고로 알려 줌. 일정 설명에 지역 이름(알로라·가라르·히스이·팔데아)이 있으면 그 지역 모습으로 확인(2026-11-27, 알로라 모래두지 때문에).
   다이맥스는 못 하지만 맥스배틀에 쓰는 포켓몬(검왕 자시안·방패왕 자마젠타·무한다이노)은 `special`에 고정 맥스기 타입·이름(·위력)과 함께.
   **다이맥스포(무한다이노)는 거다이맥스급 위력 450**(5번째 값), 거수참·거수탄은 일반 맥스기 350.
-- 이벤트 자세히 보기 → `site/data/event-info.json`(v3.17, **수동 관리**): `items:[{match(일정 제목에 들어있는 글자), title, lines[], moves:[[진화 후 포켓몬 한국어 이름, 기술 이름, f/c]]}]`. 일정의 오늘·진행 중 칸·다가오는 일정 줄에 앰버색 **"자세히 ▾"** 버튼(`infoBtn`) → 창(`showEvInfo`): 안내 줄 + 특별 기술 목록(작은 그림 · 이름 · 노말기/스페셜어택 · 기술, 우리 카드 추천 기술과 같으면 "★ 추천 기술", 오른쪽에 레이드 최고 티어, 누르면 카드로). 2026-12: 커뮤니티 데이 총정리(12/12~13, 특별 기술 14종, 진화 가능 12/12 09시~12/13 21시). 끝난 이벤트는 지워도 됨.
+- 이벤트 자세히 보기 → `site/data/event-info.json`(v3.17, **수동 관리**): `items:[{match(일정 제목에 들어있는 글자), title, lines[], moves:[[진화 후 포켓몬 한국어 이름, 기술 이름, f/c]]}]`. 일정의 오늘·진행 중 칸·다가오는 일정 줄에 앰버색 **"자세히 ▾"** 버튼(`infoBtn`) → 창(`showEvInfo`): 안내 줄 + 특별 기술 목록(작은 그림 · 이름 · 노말기/스페셜어택 · 기술, 우리 카드 추천 기술과 같으면 "★ 추천 기술", 오른쪽에 레이드 최고 티어, 누르면 카드로). 끝난 이벤트는 지워도 됨(2026-12 커뮤니티 데이 총정리는 2026-12-20에 지움, 지금은 비어 있음).
 - 이벤트 추천 목록 → `site/data/picks.json` (사용자가 GitHub 웹에서 직접 고칠 수 있게 쉬운 형식 유지).
 - 데이터 출처 형식 변경 → report.json의 warnings/fatal 확인 후 스크립트 수정.
 
 ## 할 일 (백로그)
 - **SSO(카카오·구글) 가입 + 개인정보처리방침**: 사용자가 준비(앱 등록·키를 Cloudflare 비밀로 넣기)를 마치고 알려 주면 한 번에. 광고는 사용자가 다시 요청할 때까지 보류.
+- 메가얼음귀신 **냉동빔+**(2026-12-22 윈터 이벤트부터, 공식 발표: 레이드 위력 170): PvPoke·게임 데이터에 아직 없음(2026-12-20). 들어오면 자동 반영되는지 업데이트 페이지에서 확인. 에너지·시간이 공식 발표에 없어 `manual-plus.json` 예측은 넣지 않음.
 - 회원 데이터 주간 백업, 배포 전 자동 검사. (홈 화면에 추가(PWA)는 v3.15에 완료)
 - **보유 포켓몬 저장**(보류): 이름 + 그림자 여부 + CP(필수), 기술(선택). 브라우저 저장 기본 +
   "동기화 코드"(Cloudflare Workers KV, 로그인 없음)로 기기 간 공유. CP로 레벨 추정해 실제 ER 계산,

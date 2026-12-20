@@ -9,5 +9,6 @@
 
 ## 설정
 1. 저장소 Settings → Secrets and variables → Actions → `GEMINI_API_KEY` 추가 (선택. 없으면 영어 원문으로 저장)
+1-1. 같은 곳에 `ANTHROPIC_API_KEY` 추가 (선택. 넣으면 매일 05:07에 Claude가 공식 소식을 확인해 "새 소식"을 갱신. 없으면 건너뜀)
 2. Cloudflare Pages → Git 저장소 연결 → 빌드 명령 비움, 출력 디렉터리 `site`
 3. Actions 탭 → "이벤트 일정 갱신" → Run workflow 로 첫 실행

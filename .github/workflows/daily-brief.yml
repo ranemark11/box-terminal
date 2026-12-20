@@ -1,0 +1,68 @@
+name: 매일 소식 점검 (Claude)
+
+# 하루 한 번 Claude API(웹 검색)로 공식 소식을 확인해서
+#  - site/data/news.json(일정 화면 "새 소식")은 바로 저장
+#  - 수동 데이터 수정 제안(다이맥스 목록 등)은 변경 제안(PR)이나 이슈로만 올림 → 주인이 확인 후 합침
+# 필요한 비밀값: ANTHROPIC_API_KEY (없으면 아무것도 하지 않고 끝남)
+# 선택 변수(Settings → Variables): BRIEF_MODEL(기본 claude-haiku-5-5), BRIEF_MAX_SEARCH(기본 6)
+
+on:
+  schedule:
+    - cron: "7 20 * * *"   # 매일 05:07 (한국 시간) — 일정(04:17)·도감(04:47) 갱신 뒤
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: data-commit
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 소식 점검
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BRIEF_MODEL: ${{ vars.BRIEF_MODEL }}
+          BRIEF_MAX_SEARCH: ${{ vars.BRIEF_MAX_SEARCH }}
+        run: node scripts/daily-brief.mjs
+      - name: 새 소식 저장
+        run: |
+          git config user.name "box-terminal-bot"
+          git config user.email "actions@users.noreply.github.com"
+          [ -f site/data/news.json ] && git add site/data/news.json
+          [ -f scripts/state/brief-state.json ] && git add scripts/state/brief-state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "소식 갱신 $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase --autostash origin main
+          git push
+      - name: 수정 제안 올리기 (변경 제안 또는 이슈)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f="$RUNNER_TEMP/brief-proposal.md"
+          [ -f "$f" ] || exit 0
+          d="$(TZ=Asia/Seoul date +%F)"
+          title="소식 점검 제안 $d"
+          if ! git diff --quiet -- scripts/dynamax.json; then
+            b="auto/brief-$d"
+            git checkout -b "$b"
+            git add scripts/dynamax.json
+            git commit -m "다이맥스 목록 추가 제안 $d"
+            if git push -f origin "$b" && gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$b" --title "$title" --body-file "$f"; then
+              exit 0
+            fi
+            echo "변경 제안(PR)을 만들지 못해 이슈로 올림"
+            printf '\n(변경 제안을 자동으로 만들지 못했어요. 저장소 Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests"를 켜면 다음부터 변경 제안으로 올라와요.)\n' >> "$f"
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$f" --assignee ranemark11 \
+            || gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file "$f"
