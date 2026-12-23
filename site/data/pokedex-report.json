@@ -27,12 +27,14 @@
    "slowbro_mega",
    "houndoom_mega",
    "sableye_mega",
+   "manectric_mega",
+   "glalie_mega",
    "staraptor_mega",
    "chandelure_mega"
   ],
   "dynamaxPokemon": 168,
   "cards": 1076,
-  "raidRows": 1686,
+  "raidRows": 1688,
   "pvpRows": {
    "great": 40,
    "ultra": 40,
@@ -233,6 +235,14 @@
    {
     "id": "sableye_mega",
     "hit": "\"chargedMoves\":[\"FOUL_PLAY\",\"POWER_GEM\",\"SHADOW_SNEAK\",\"DAZZLING_GLEAM\",\"DRAIN_PUNCH\"],\"extraChargedMoves\":[\"NIGHT_SHADE_PLUS\"],\"defaultIVs\":{\"cp500\":[9.5,7,15,14],\"cp1500\":[29,4,13,15],\"cp2500\":[50,15,15,15]},\"level25CP\":1158,\"tags\":[\"shadoweli"
+   },
+   {
+    "id": "manectric_mega",
+    "hit": "FANG\"],\"chargedMoves\":[\"FLAME_BURST\",\"THUNDER\",\"WILD_CHARGE\",\"OVERHEAT\",\"PSYCHIC_FANGS\"],\"extraChargedMoves\":[\"DISCHARGE_PLUS\"],\"tags\":[\"shadoweligible\",\"mega\",\"supermega\"],\"defaultIVs\":{\"cp500\":[5.5,4,6,11],\"cp1500\":[15.5,4,14,9],\"cp2500\":[25.5"
+   },
+   {
+    "id": "glalie_mega",
+    "hit": "CE_SHARD\",\"ROLLOUT\",\"POWDER_SNOW\"],\"chargedMoves\":[\"AVALANCHE\",\"GYRO_BALL\",\"SHADOW_BALL\"],\"extraChargedMoves\":[\"ICE_BEAM_PLUS\"],\"defaultIVs\":{\"cp500\":[6,4,9,13],\"cp1500\":[17,5,15,12],\"cp2500\":[28,7,15,14]},\"tags\":[\"mega\",\"supermega\"],\"buddyDista"
    },
    {
     "id": "staraptor_mega",
@@ -822,6 +832,14 @@
     "ext": "moveId,name,type,power,energy,energyGain,cooldown,archetype,turns,isMegaMove"
    },
    {
+    "id": "DISCHARGE_PLUS",
+    "name": "Discharge+",
+    "type": "electric",
+    "power": 50,
+    "energy": 35,
+    "ext": "moveId,name,abbreviation,type,power,energy,energyGain,cooldown,archetype,turns,isMegaMove"
+   },
+   {
     "id": "DRILL_PECK_PLUS",
     "name": "Drill Peck+",
     "type": "flying",
@@ -852,6 +870,14 @@
     "power": 130,
     "energy": 80,
     "ext": "moveId,name,type,power,energy,energyGain,cooldown,archetype,turns,abbreviation,isMegaMove"
+   },
+   {
+    "id": "ICE_BEAM_PLUS",
+    "name": "Ice Beam+",
+    "type": "ice",
+    "power": 80,
+    "energy": 50,
+    "ext": "moveId,name,abbreviation,type,power,energy,energyGain,cooldown,archetype,turns,isMegaMove"
    },
    {
     "id": "LIQUIDATION_PLUS",
@@ -1004,7 +1030,7 @@
    "water": "0/3/0/3/0/7/11/16/23/27/25/13",
    "grass": "0/0/1/1/1/5/9/21/21/16/15/7",
    "electric": "0/1/2/1/5/6/8/12/15/16/12/6",
-   "ice": "0/0/1/1/0/1/4/8/15/17/10/3",
+   "ice": "0/0/1/1/0/1/5/8/15/17/10/3",
    "fighting": "2/2/3/2/3/7/13/21/22/21/8/7",
    "poison": "0/0/0/1/1/3/3/11/10/15/11/10",
    "ground": "0/1/0/1/3/6/6/9/18/13/17/15",
@@ -1012,7 +1038,7 @@
    "psychic": "3/1/0/6/6/5/13/16/21/21/24/10",
    "bug": "0/0/0/1/0/1/7/11/12/13/12/16",
    "rock": "0/0/0/0/5/3/9/11/17/11/11/6",
-   "ghost": "0/1/0/2/0/6/8/12/11/12/9/5",
+   "ghost": "0/1/0/2/0/7/8/12/11/12/9/5",
    "dragon": "3/1/1/9/9/13/7/16/10/10/4/2",
    "dark": "0/0/1/0/4/6/12/14/14/28/28/25",
    "steel": "3/0/1/2/0/3/7/17/11/18/15/8",
@@ -1332,6 +1358,6 @@
    }
   ]
  },
- "changes": 0,
- "bytes": 865487
+ "changes": 9,
+ "bytes": 866083
 }
