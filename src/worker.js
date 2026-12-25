@@ -114,6 +114,8 @@ const ssoCode = () => { const a = "abcdefghijkmnpqrstuvwxyz23456789", r = randBy
 const validAcct = c => validLogin(c) || /^u[a-z0-9]{11}$/.test(c); // 관리자 기능에서 받는 계정 id
 
 // ---------- 소셜 로그인 ----------
+// 카카오 앱은 클라이언트 시크릿이 켜져 있음(2026-12-25) → 비밀값(KAKAO_CLIENT_SECRET)이 들어와야 카카오 버튼을 켬
+const kakaoReady = env => !!(env.KAKAO_REST_KEY && env.KAKAO_CLIENT_SECRET);
 const OAUTH_COOKIE = "pyo_o"; // 로그인 시작 때 만든 무작위 state(구글은 nonce로도 씀) — 돌아왔을 때 같은 브라우저인지 확인
 const oauthCookie = (v, maxAge) => `${OAUTH_COOKIE}=${v}; Path=/api/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 const b64url = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
@@ -178,14 +180,14 @@ async function api(req, env, path) {
 
   if (path === "me" && method === "GET") {
     const u = await currentUser(req, db);
-    return json(u ? await fullInfo(db, u) : { code: null, providers: { google: !!env.GOOGLE_CLIENT_ID, kakao: !!env.KAKAO_REST_KEY } });
+    return json(u ? await fullInfo(db, u) : { code: null, providers: { google: !!env.GOOGLE_CLIENT_ID, kakao: kakaoReady(env) } });
   }
 
   // 소셜 로그인 시작: 로그인 주소를 돌려줌 (link=1이면 지금 계정에 연결)
   if (path === "auth/start" && method === "GET") {
     const q = new URL(req.url).searchParams, pv = q.get("p"), link = q.get("link") === "1";
     const redirect = new URL(req.url).origin + "/auth";
-    if (pv === "google" ? !env.GOOGLE_CLIENT_ID : pv === "kakao" ? !env.KAKAO_REST_KEY : true) return fail("아직 준비 중인 로그인이에요.", 503);
+    if (pv === "google" ? !env.GOOGLE_CLIENT_ID : pv === "kakao" ? !kakaoReady(env) : true) return fail("아직 준비 중인 로그인이에요.", 503);
     if (link) { const u = await currentUser(req, db); if (!u || u.imp) return fail("로그인한 상태에서만 연결할 수 있어요.", 401); }
     const state = newToken();
     const url = pv === "google"

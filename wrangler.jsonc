@@ -10,7 +10,7 @@
   // 사이트 주소(사용자 도메인). 새 대표 주소 = pyokemongo.ployka.me (2026-12-20), 예전 주소 pogo.hhhpyo.cloud도 계속 열림
   // 소셜 로그인 (v3.23). 둘 다 공개 식별자라 여기 적어도 됨 (구글 OAuth 클라이언트 ID, 카카오 REST API 키 = 로그인 주소에 그대로 보이는 값)
   // 비어 있으면 그 버튼은 "준비 중"으로 보임. 카카오 Client Secret을 켜면 그 값은 Cloudflare Secret KAKAO_CLIENT_SECRET으로만 넣음
-  "vars": { "GOOGLE_CLIENT_ID": "", "KAKAO_REST_KEY": "" },
+  "vars": { "GOOGLE_CLIENT_ID": "777641882045-h81l7otmcvr4oa17aeljmrt15jfmhrbj.apps.googleusercontent.com", "KAKAO_REST_KEY": "651f56b55ef4d5f835212ed98d17e394" },
   "routes": [
     { "pattern": "pyokemongo.ployka.me", "custom_domain": true },
     { "pattern": "pogo.hhhpyo.cloud", "custom_domain": true }
