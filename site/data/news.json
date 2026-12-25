@@ -1,53 +1,45 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "source": "Claude 요약 · 공식 발표(pokemongo.com) · LeekDuck",
  "items": [
   {
    "tag": "이벤트",
-   "title": "윈터 홀리데이 2026",
-   "sum": "처음으로 색이 다른 탄동을 만날 수 있어요. 메가얼음귀신은 슈퍼 맥스 레벨까지 올릴 수 있고 냉동빔+를 쓸 수 있어요.",
+   "title": "윈터 홀리데이 2026 진행 중",
+   "sum": "레이드 경험치 1.5배가 핵심이고, 처음 나오는 색이 다른 탄동도 노려볼 수 있어요. 메가얼음귀신 레이드와 함께 챙기면 좋아요.",
    "when": "12/22(화) 10:00 ~ 12/28(월) 20:00",
    "url": "https://pokemongo.com/ko/news/winter-holiday-2026",
    "src": "공식"
   },
   {
-   "tag": "레이드",
-   "title": "클론 스페셜 레이드 데이",
-   "sum": "오후 2~5시에 5성 레이드로 뮤츠(아머드)가 나와요. 여기서 잡으면 Psystrike 스페셜어택을 알아요.",
-   "when": "12/19(토) 00:00 ~ 23:59",
-   "url": "https://pokemongo.com/ko/news/clone-special-raid-day-2026",
+   "tag": "이벤트",
+   "title": "랑딸랑 알부화의 날",
+   "sum": "2km 알에서 랑딸랑이 더 자주 나오고, 색이 다른 랑딸랑이 태어날 확률도 올라가요. 알 부화 사탕 2배와 부화 거리 절반 보너스도 있어요.",
+   "when": "12/26(토) 11:00 ~ 17:00",
+   "url": "https://pokemongo.com/ko/news/chingling-hatch-day-2026",
+   "src": "공식"
+  },
+  {
+   "tag": "이벤트",
+   "title": "새해 2027 이벤트",
+   "sum": "2021년 이전부터 저장한 포켓몬을 교환하면 반짝반짝 포켓몬이 되는 보장 한도가 45마리에서 55마리로 늘어요. 캐이시, 에이팜, 누리공을 색이 다른 모습으로 만날 확률도 올라가요.",
+   "when": "12/29(화) 10:00 ~ 1/4(월) 20:00",
+   "url": "https://pokemongo.com/ko/news/new-years-2027",
    "src": "공식"
   },
   {
    "tag": "커뮤니티 데이",
    "title": "나무지기 커뮤니티 데이 클래식",
-   "sum": "나무지기가 더 자주 나오고, 잡을 때 경험치가 3배예요. 밤 9시 전에 나무돌이를 진화하면 나무킹이 Frenzy Plant를 익혀요.",
+   "sum": "나무지기가 야생에 더 자주 나오고, 색이 다른 나무지기도 노려볼 수 있어요. 나무돌이를 진화시키면 하드플랜트를 배운 나무킹을 얻을 수 있어요.",
    "when": "1/2(토) 14:00 ~ 17:00",
    "url": "https://pokemongo.com/ko/news/communitydayclassic-treecko-jan-2027",
    "src": "공식"
   },
   {
-   "tag": "이벤트",
-   "title": "겨울 마라톤: 워밍업",
-   "sum": "처음으로 색이 다른 때때무노가 5km 알과 필드 리서치에 나와요. 무료 타임드 리서치로 바이저를 쓴 피카츄도 받아요.",
-   "when": "1/5(화) 10:00 ~ 1/11(월) 20:00",
-   "url": "https://leekduck.com/events/winter-marathon-warming-up-2027/",
-   "src": "LeekDuck"
-  },
-  {
-   "tag": "레이드",
-   "title": "메가눈여아 슈퍼 메가 레이드 데이",
-   "sum": "메가눈여아가 처음 등장해요. 얼음 타입 Weather Ball+ 스페셜어택도 쓸 수 있어요.",
-   "when": "1/9(토) 14:00 ~ 17:00",
-   "url": "https://leekduck.com/events/froslass-super-mega-raid-day-2027/",
-   "src": "LeekDuck"
-  },
-  {
    "tag": "다이맥스",
-   "title": "거다이맥스 인텔리레온 맥스배틀 보충",
-   "sum": "기술 문제 보상으로 열리는 추가 6성 맥스배틀이에요. 맥스 파티클을 최대 1,600개까지 모을 수 있어요.",
-   "when": "1/17(일) 14:00 ~ 17:00",
-   "url": "https://leekduck.com/events/gigantamax-inteleon-max-battle-day-makeup/",
+   "title": "맥스 먼데이: 다이맥스 잉어킹",
+   "sum": "12/28(월)에 맥스 먼데이로 다이맥스 잉어킹이 등장해요. 맥스배틀에 나오니 잉어킹을 다이맥스로 노릴 준비를 해 두세요.",
+   "when": "12/28(월) 06:00 시작",
+   "url": "https://leekduck.com/events/",
    "src": "LeekDuck"
   }
  ]
