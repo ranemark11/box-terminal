@@ -266,6 +266,7 @@ button.lrow{appearance:none;width:100%;background:none;border:0;border-bottom:1p
 .capreco{border:1px solid var(--amber);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0 4px;background:rgba(255,190,80,.08)}
 .capdel{display:block;margin-top:6px;appearance:none;border:1px solid var(--faint);background:none;color:var(--dim);border-radius:6px;font-size:11px;padding:2px 8px;cursor:pointer;font-family:inherit}
 /* 로그인 */
+.guestjoin .ssobox{max-width:300px;margin:12px auto 10px}
 .ssobox{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px}
 .ssobtn{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:12px;font:700 14.5px inherit;font-family:inherit;cursor:pointer}
 .ssobtn.kakao{background:#fee500;color:#191600}.ssobtn.google{background:#fff;color:#1f1f1f}
@@ -780,7 +781,7 @@ body{padding-bottom:86px}
 <body>
 <div class="device">
   <div class="hdr">
-  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.23</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
+  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.24</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
   <div class="hsearch"><form class="search" id="sform"><input id="q" placeholder="포켓몬 검색 (예: 피카츄)" autocomplete="off" enterkeyhint="search"><button>검색</button></form><div class="hsugg" id="hsugg"></div></div>
   </div>
   <div class="screen">
@@ -1691,7 +1692,7 @@ function renderBox(v){
   const root=$("#v-"+v); if(!root) return;
   if(!DEX){ root.innerHTML=`<div class="empty">도감 데이터를 불러오는 중이에요…</div>`; return; }
   let body="";
-  if(!ME||ME.mustChange){ root.innerHTML=ME?`<div class="empty">비밀번호를 먼저 정해 주세요.<br><button class="upbtn" data-go="me">내 정보로 가기 ›</button></div>`:`<div class="empty">회원 전용 기능이에요.<br>오른쪽 위 <b>로그인</b> 버튼으로 로그인해 주세요.<br><button class="upbtn" data-go="intro">회원 기능 소개 보기 ›</button></div>`; return; }
+  if(!ME||ME.mustChange){ root.innerHTML=ME?`<div class="empty">비밀번호를 먼저 정해 주세요.<br><button class="upbtn" data-go="me">내 정보로 가기 ›</button></div>`:`<div class="empty guestjoin"><b>무료 회원 기능이에요.</b><br>카카오·Google 계정으로 바로 가입하고 내 포켓몬 기준으로 추천받아 보세요.${ssoBtns()}<button class="upbtn" data-go="intro">회원 기능 소개 보기 ›</button></div>`; return; }
   if(v==="boxcap") body=boxCap();
   else if(!BOX||!BOX.rows.length) body=`<div class="empty">내 포켓몬 데이터를 먼저 올려 주세요.<br>올리기는 <b>내 정보</b>에서만 할 수 있어요.<br><button class="upbtn" data-go="me">내 정보로 가기 ›</button></div>`;
   else body=v==="boxparty"?boxParty():v==="boxlist"?boxList():boxDust();
@@ -1732,6 +1733,8 @@ const LOGIN_ST={mode:"login"};
 // 소셜 로그인 (v3.23): 서버에서 로그인 주소를 받아 이동 → /auth 에서 마무리 → 원래 화면으로
 const SSO_NAME={kakao:"카카오",google:"Google"};
 async function ssoGo(p,link){ try{ const j=await api(`auth/start?p=${p}${link?"&link=1":""}`); try{ sessionStorage.setItem("pyo-auth-back",link?"#me":(location.hash&&location.hash!=="#"?location.hash:"#me")); }catch(e){} location.href=j.url; }catch(e){ alertBox(e.message==="Failed to fetch"?"서버에 연결할 수 없어요.":e.message); } }
+// 소셜 로그인 버튼은 어느 화면에 있든 눌리게 (내 정보·회원 탭 안내·회원 기능 소개)
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-sso]"); if(b&&!b.disabled&&!b.closest(".demo")) ssoGo(b.dataset.sso,false); });
 const ssoBtns=()=>`<div class="ssobox">${["kakao","google"].map(p=>`<button class="ssobtn ${p}" data-sso="${p}" ${PROVIDERS[p]?"":"disabled"}>${p==="kakao"?'<i class="kk">💬</i>':'<i class="gg">G</i>'}${SSO_NAME[p]}로 시작하기${PROVIDERS[p]?"":" (준비 중)"}</button>`).join("")}</div>`;
 function tcodeModal(){ const m=document.createElement("div"); m.className="shotmodal";
   m.innerHTML=`<div class="shotbox"><p><b>트레이너 코드</b></p><div class="loginbox"><label>게임 속 내 트레이너 코드 12자리 (친구 추가할 때 쓰는 번호)<input id="tcIn" inputmode="numeric" maxlength="14" placeholder="1234 5678 9012" value="${ME.tcode?fmtCode(ME.tcode):""}"></label><div class="err" id="tcErr"></div></div>
@@ -1779,7 +1782,6 @@ function renderMe(){
   const pg=root.querySelector("#pwGo"); if(pg) pg.onclick=async()=>{ const o=root.querySelector("#pwOld")?.value||"",n=root.querySelector("#pwNew").value,err=root.querySelector("#pwErr"),first=ME.mustChange;
     if(n!==root.querySelector("#pwNew2").value){ err.textContent="새 비밀번호 확인이 달라요."; return; }
     try{ setMe(await api("password",{method:"POST",body:JSON.stringify({old:o,password:n})})); await syncDown(); renderMe(); alertBox(first?"비밀번호를 정했어요. 이제 회원기능을 쓸 수 있어요.":"비밀번호를 바꿨어요. 다른 기기는 로그아웃됐어요."); }catch(e){ err.textContent=e.message; } };
-  root.querySelectorAll("[data-sso]").forEach(b=>b.onclick=()=>ssoGo(b.dataset.sso,false));
   root.querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>ssoGo(b.dataset.link,true));
   root.querySelectorAll("[data-unlink]").forEach(b=>b.onclick=()=>confirmBox(`${SSO_NAME[b.dataset.unlink]} 연결을 끊을까요?<br><small>다음부터 ${SSO_NAME[b.dataset.unlink]}로는 이 계정에 들어올 수 없어요.</small>`,async()=>{ try{ setMe(await api("auth/unlink",{method:"POST",body:JSON.stringify({p:b.dataset.unlink})})); renderMe(); }catch(e){ alertBox(e.message); } }));
   const tce=root.querySelector("#tcEdit"); if(tce) tce.onclick=tcodeModal;
@@ -2244,7 +2246,8 @@ function renderIntro(){
     ${card("강화 효율","별의모래를 어느 포켓몬에 쓰면 가장 많이 강해지는지 순서대로 보여 줘요.",dust)}
     ${card("은뚜껑 추천","고민 중인 포켓몬의 개체값을 넣으면 공격·방어·HP 중 무엇을 올릴지 알려 줘요.",cap)}
     ${card("내 포켓몬","올린 포켓몬을 검색·정렬해서 보고, 잘못 읽힌 정보는 눌러서 바로 고쳐요. 일정에서는 이미 가진 포켓몬인지도 표시돼요.",list)}
-    <div class="devnote">지금은 개발중인 페이지로, 서비스가 준비되면 기능을 제공할게요. 개선 의견을 주시거나 베타테스터가 되어주시려면 <a href="mailto:hhhpyoxx@gmail.com">hhhpyoxx@gmail.com</a>으로 메일주세요.</div>`;
+    ${isMem()?"":`<div class="mecard"><div class="mehd">누구나 무료로 쓸 수 있어요</div>${ssoBtns()}<p class="sknote">처음이면 자동으로 가입돼요. 이름·이메일은 받지 않아요. <a href="/privacy" target="_blank" rel="noopener">개인정보처리방침</a></p></div>`}
+    <div class="devnote">개선 의견이나 틀린 데이터는 <a href="mailto:hhhpyoxx@gmail.com">hhhpyoxx@gmail.com</a>으로 알려 주세요.</div>`;
 }
 // ===== 도감 (지방별, 도감번호 순) =====
 const REGIONS=[["관동",1,151],["성도",152,251],["호연",252,386],["신오",387,493],["하나",494,649],["칼로스",650,721],["알로라",722,809],["가라르",810,905],["팔데아",906,1025]];
@@ -2313,7 +2316,7 @@ function rkLineupHTML(g,label){
   let mine;
   if(ME&&!ME.mustChange&&hasBox()){ const my=rkMine(g.s);
     mine=my.map(a=>{ const x=a.sv[a.slot]; return mRow(a.slot+1,a.m,`${ivTxt(a.m)}<br>${chip(x.ft)} 노말기 · ${chip(x.ct)} 스페셜어택`,`${a.slot+1}번째`,"상대용"); }).join("")||`<div class="empty">맞는 포켓몬이 없어요.</div>`; }
-  else mine=`<div class="empty rkask">내 포켓몬 정보를 입력하면 추천받을 수 있어요.<br><button class="upbtn" data-go="me">${ME?"등록하기":"로그인하기"} ›</button></div>`;
+  else mine=`<div class="empty rkask">내 포켓몬 정보를 입력하면 추천받을 수 있어요.<br><button class="upbtn" data-go="me">${ME?"등록하기":"무료 가입·로그인"} ›</button></div>`;
   return `${label?`<div class="rklab">${label}</div>`:""}${g.s.map(slot).join("")}<div class="bxsec">내 포켓몬 추천</div>${mine}`;
 }
 function renderRocket(){
