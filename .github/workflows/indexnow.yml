@@ -1,0 +1,41 @@
+name: 검색 엔진 알림 (IndexNow)
+
+# 네이버·빙 등에 바뀐 페이지를 알림. 도감 갱신(04:47) → 배포가 끝난 뒤 06:23 KST에 한 번.
+on:
+  schedule:
+    - cron: "23 21 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "날짜와 상관없이 지금 보내기 (1)"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-commit
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 알림 보내기
+        env:
+          INDEXNOW_FORCE: ${{ inputs.force }}
+        run: node scripts/indexnow.mjs
+      - name: 기록 저장
+        run: |
+          git config user.name "box-terminal-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add scripts/state/indexnow.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -m "검색 엔진 알림 기록 $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase --autostash origin main
+          git push

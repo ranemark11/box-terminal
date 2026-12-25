@@ -29,6 +29,8 @@ const cp = (st, lv) => Math.max(10, Math.floor((st[0] + 15) * Math.sqrt(st[1] + 
 const tcol = t => ({ S: "#ff9d5c", A: "#ffd84d", B: "#7be38a", C: "#6cc4ff" }[String(t)[0]] || "#6fb39a");
 const tb = t => t ? `<span class="tb" style="--tc:${t === "S+" ? "#ff7eb6" : tcol(t)}">${esc(t)}</span>` : `<span class="tb none">—</span>`;
 const chip = t => `<span class="ty" style="--c:${TCOL[t]}">${TKO[t]}</span>`;
+// 받침에 맞는 조사: 은/는
+const eun = w => { const ch = String(w).charCodeAt(String(w).length - 1); return ch >= 0xac00 && ch <= 0xd7a3 ? w + ((ch - 0xac00) % 28 ? "은" : "는") : w + "은(는)"; };
 const plus = f => esc(f).replace(" (플러스 기술)", ' <span class="ptag">+기술MAX</span>');
 
 const CSS = `:root{--ink:#bff7de;--dim:#6fb39a;--faint:#2f5a52;--amber:#ffd36b}
@@ -54,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}th{color:var(--dim);f
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px}.grid a{border:1px solid var(--faint);border-radius:8px;padding:5px 6px;font-size:12px;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .foot{margin-top:22px;font-size:11px;color:var(--dim);line-height:1.6}`;
 
-function page({ path, title, desc, image, body, crumbs }) {
+function page({ path, title, desc, image, body, crumbs, noindex }) {
   const url = BASE + path;
   const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: crumbs.map(([n, p], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: BASE + p })) };
@@ -66,7 +68,7 @@ function page({ path, title, desc, image, body, crumbs }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${url}">
+<link rel="canonical" href="${url}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ""}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="PYOkemongo">
 <meta property="og:url" content="${url}">
@@ -124,6 +126,15 @@ async function main() {
     const mult = a => c.types.reduce((x, t) => x * (CHART[a].s.includes(t) ? 1.6 : CHART[a].n.includes(t) ? 0.625 : CHART[a].i.includes(t) ? 0.390625 : 1), 1);
     const grp = { "이중약점": [], "약점": [], "반감": [], "이중반감": [] };
     for (const a of TYPES) { const m = mult(a); if (m > 2) grp["이중약점"].push(a); else if (m > 1.01) grp["약점"].push(a); else if (m < 0.5) grp["이중반감"].push(a); else if (m < 0.99) grp["반감"].push(a); }
+    // 레이드 카운터: 이 포켓몬의 약점 타입 딜러 중 (점수 × 상성) 높은 순 (같은 포켓몬·같은 모습은 한 번만)
+    const ctrMap = new Map();
+    for (const t of TYPES) { const m = mult(t); if (m <= 1.01) continue;
+      for (const r of (d.raid[t] || []).slice(0, 40)) { const sh = (r.tg || []).includes("s") && !/그림자/.test(r.n);
+        const key = r.id + (sh ? "|s" : "") + "|" + r.n, sc = r.er * m / 1.6;
+        if (!ctrMap.has(key) || ctrMap.get(key).sc < sc) ctrMap.set(key, { ...r, w: t, sc, sh }); } }
+    const ctr = [...ctrMap.values()].sort((a, b) => b.sc - a.sc).slice(0, 8);
+    const ctrName = r => (r.sh ? "그림자 " : "") + r.n;
+    const ctrHtml = ctr.length ? `<h2>${esc(c.ko)} 레이드 카운터 (상대할 때 좋은 포켓몬)</h2><ul class="rows">${ctr.map((r, i) => `<li><span style="color:var(--dim);width:16px">${i + 1}</span><span>${byId[r.id] ? `<a href="/p/${r.id}">${esc(ctrName(r))}</a>` : esc(ctrName(r))}${(r.tg || []).includes("p") ? ' <span class="ptag">+기술MAX</span>' : ""}<br><small style="margin:0">${esc(r.mv || "")}</small></span><small>${chip(r.w)}</small></li>`).join("")}</ul><p style="font-size:11.5px;color:var(--dim)">내 포켓몬으로 파티를 짜려면 사이트의 상성표 · 파티 추천을 써 보세요.</p>` : "";
     const weakTxt = [...grp["이중약점"].map(t => TKO[t] + "(이중)"), ...grp["약점"].map(t => TKO[t])].join("·");
     // 추천 스킬
     const rec = c.rec, top = rec && (rec.e || rec.n);
@@ -136,10 +147,17 @@ ${rec.s2 && (rec.s2.e || rec.s2.n) ? `<p>2번째 스페셜어택: ${esc((rec.s2.
     const evo = (c.evo || []).length > 1 || (c.evo || [[]])[0].length > 1 ? `<h2>진화</h2><p class="links">${c.evo.map(st => st.map(id => byId[id] ? (id === c.id ? `<b>${esc(byId[id].ko)}</b>` : `<a href="/p/${id}">${esc(byId[id].ko)}</a>`) : "").join(" ")).join(" → ")}</p>${(c.how || []).map(h => byId[h.from] ? `<p>${esc(byId[h.from].ko)} → ${esc(c.ko)} · 사탕 ${h.c}${(h.x || []).length ? " · " + esc(h.x.join(" · ")) : ""}</p>` : "").join("")}` : "";
     const bR = best("raid"), bD = best("dmax"), bP = best("pvp");
     const tierTxt = [bR && `레이드 ${bR.t} 티어(${bR.w} ${bR.r}위)`, bD && `다이맥스 ${bD.t} 티어`, bP && `배틀리그 ${bP.t} 티어(${bP.w})`].filter(Boolean).join(", ");
-    const desc = `포켓몬고 ${c.ko}(${c.types.map(t => TKO[t]).join("·")}) ${tierTxt ? (c.final ? "" : `최종 진화 ${fin.map(f => f.ko).slice(0, 2).join("·")} 기준 `) + tierTxt : "티어 정보"}${top ? `. 추천 스킬 ${top.f}·${top.c}` : ""}. 100% CP ${cp(c.stats, 40)}(Lv40)·${cp(c.stats, 50)}(Lv50)${weakTxt ? `. 약점 ${weakTxt}` : ""}.`;
+    const own = ["raid", "dmax", "pvp"].some(m => rowsOf(c, m).length);
+    const noindex = !own; // 티어가 없는 포켓몬(대부분 진화 전)은 검색 결과에 안 넣음 → 내용이 겹치는 얇은 페이지가 사이트 평가를 깎지 않게
+    const intro = `${eun(c.ko)} ${c.types.map(t => TKO[t]).join("·")} 타입 포켓몬이에요.`
+      + (c.final ? (bR ? ` 레이드 최고 티어는 ${bR.t}(${bR.f.replace(" (플러스 기술)", "")} · ${TKO[bR.w] || bR.w} ${bR.r}위)예요.` : " 레이드 순위권에는 들지 못해요.") : (fin.length ? ` ${fin.map(f => f.ko).join("·")}(으)로 진화해요.` : ""))
+      + (c.final && bD ? ` 다이맥스는 ${bD.t} 티어예요.` : "") + (c.final && bP ? ` 배틀리그는 ${bP.w}에서 ${bP.t} 티어예요.` : "")
+      + (weakTxt ? ` ${weakTxt} 타입에 약해서${ctr.length ? `, 레이드에서 만나면 ${[...new Set(ctr.map(ctrName))].slice(0, 3).join(", ")} 같은 포켓몬으로 상대하면 좋아요.` : "요."}` : "");
+    const desc = `포켓몬고 ${c.ko}(${c.types.map(t => TKO[t]).join("·")}) ${tierTxt ? (c.final ? "" : `최종 진화 ${fin.map(f => f.ko).slice(0, 2).join("·")} 기준 `) + tierTxt : "티어 정보"}${top ? `. 추천 스킬 ${top.f}·${top.c}` : ""}. 100% CP ${cp(c.stats, 40)}(Lv40)·${cp(c.stats, 50)}(Lv50)${weakTxt ? `. 약점 ${weakTxt}` : ""}${ctr.length ? `. 카운터 ${[...new Set(ctr.map(ctrName))].slice(0, 3).join("·")}` : ""}.`;
     const body = `<div class="hero"><img src="${art(c.dex)}" alt="${esc(c.ko)}" width="104" height="104" loading="lazy">
 <div><h1>${esc(c.ko)} <small style="color:var(--dim);font-weight:400">#${c.dex} ${esc(c.en)}</small></h1><div>${c.types.map(chip).join("")}</div>
 <p style="font-size:12.5px;color:var(--dim)">포켓몬고 ${esc(c.ko)} 티어 · 추천 스킬 · 100% CP${c.dmx ? " · 다이맥스 가능" : ""}${c.shadow ? " · 그림자 있음" : ""}</p></div></div>
+<p>${esc(intro)}</p>
 ${!c.final && fin.length ? `<p>아래 티어는 최종 진화 <b>${fin.map(f => `<a href="/p/${f.id}">${esc(f.ko)}</a>`).join(" · ")}</b> 기준이에요.</p>` : ""}
 <div class="sum">${sumCell("raid", "레이드")}${sumCell("dmax", "다이맥스")}${sumCell("pvp", "배틀리그")}</div>
 <a class="cta" href="/#p=${c.id}">${esc(c.ko)} 카드 전체 보기 ›</a>
@@ -148,12 +166,13 @@ ${c.final ? recHtml : ""}
 <div class="cpt"><div>리서치<b>${cp(c.stats, 15)}</b>Lv15</div><div>레이드·알<b>${cp(c.stats, 20)}</b>Lv20</div><div>날씨 부스트<b>${cp(c.stats, 25)}</b>Lv25</div><div>최대<b>${cp(c.stats, 40)}</b>Lv40</div><div>최대<b>${cp(c.stats, 50)}</b>Lv50</div></div>
 <h2>상성 (받는 데미지)</h2>
 ${Object.entries(grp).filter(([, a]) => a.length).map(([k, a]) => `<p><span style="display:inline-block;min-width:62px;color:var(--dim);font-size:12px">${k}</span>${a.map(chip).join("")}</p>`).join("")}
+${ctrHtml}
 ${detail("raid", "레이드 티어")}${detail("dmax", "다이맥스 티어")}${detail("pvp", "배틀리그 티어")}
 ${evo}
 <h2>함께 보기</h2>
 <p class="links">${c.types.map(t => `<a href="/tier/raid-${t}">${TKO[t]} 타입 레이드 순위</a>`).join("")}<a href="/tier/raid">레이드 전체 티어</a><a href="/tier/dmax">다이맥스 티어</a><a href="/#type">상성표 · 상대 포켓몬 공략</a><a href="/#home">이벤트 일정</a></p>`;
-    await writeFile(`site/p/${c.id}.html`, page({ path: `/p/${c.id}`, title: `${c.ko} 티어·추천 스킬·100% CP - 포켓몬고 | ${SITE}`, desc, image: art(c.dex), body, crumbs: [["홈", "/"], ["도감", "/p/"], [c.ko, `/p/${c.id}`]] }));
-    urls.push([`/p/${c.id}`, UPDATED]);
+    await writeFile(`site/p/${c.id}.html`, page({ path: `/p/${c.id}`, title: `${c.ko} 티어·카운터·추천 스킬 - 포켓몬고 | ${SITE}`, desc, image: art(c.dex), body, noindex, crumbs: [["홈", "/"], ["도감", "/p/"], [c.ko, `/p/${c.id}`]] }));
+    if (!noindex) urls.push([`/p/${c.id}`, UPDATED]);
   }
 
   // ---------- 도감 목록 ----------

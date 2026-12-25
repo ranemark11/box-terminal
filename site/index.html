@@ -150,7 +150,7 @@ button{font:inherit;color:inherit}
 .ev.cmp{padding:6px 9px}
 .ev.cmp .s{display:none}
 /* ---- 카드 이미지 저장 ---- */
-.savebar{display:flex;justify-content:flex-end;margin:0 0 6px}
+.savebar{display:flex;justify-content:flex-end;gap:6px;margin:0 0 6px}
 .savebtn{appearance:none;border:1px solid var(--ink);background:rgba(0,0,0,.3);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer}
 .savebtn:disabled{opacity:.6}
 .shot{position:fixed;left:-10000px;top:0;padding:12px 14px 8px;background:#0b1416;
@@ -365,6 +365,7 @@ details[open].mecard summary{margin-bottom:8px}
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 4px;font-size:11.5px;color:var(--dim)}
 .legend span{display:flex;align-items:center;gap:4px}
 .legend .tb{min-width:24px;height:22px;font-size:18px}
+.seolinks{display:flex;flex-wrap:wrap;gap:4px 10px;padding:10px 2px 0;font-size:11px}.seolinks a{color:var(--dim);text-decoration:none}
 .mobnote{font-size:11px;color:var(--dim);opacity:.8;padding:6px 2px 0}
 .rkask{padding:14px 6px}
 .note{margin-top:14px;border-top:1px dashed var(--faint);padding-top:10px;font-size:11.5px;color:var(--dim);line-height:1.6}
@@ -771,7 +772,7 @@ body{padding-bottom:86px}
 <body>
 <div class="device">
   <div class="hdr">
-  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.21</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
+  <div class="top"><div class="led"></div><button class="brand" data-go="card">PYOkemongo<small>v3.22</small></button><button class="acct" id="acctBtn" data-go="me">로그인</button></div>
   <div class="hsearch"><form class="search" id="sform"><input id="q" placeholder="포켓몬 검색 (예: 피카츄)" autocomplete="off" enterkeyhint="search"><button>검색</button></form><div class="hsugg" id="hsugg"></div></div>
   </div>
   <div class="screen">
@@ -811,7 +812,7 @@ body{padding-bottom:86px}
     <!-- ===== 카드 검색 ===== -->
     <section class="view" id="v-card">
       <div class="sugg" id="sugg"></div>
-      <div class="savebar"><button class="savebtn" id="saveBtn">📷 이미지로 저장</button></div>
+      <div class="savebar"><button class="savebtn" id="shareBtn">🔗 링크 공유</button><button class="savebtn" id="saveBtn">📷 이미지로 저장</button></div>
       <div id="cardOut"></div>
     </section>
 
@@ -833,6 +834,7 @@ body{padding-bottom:86px}
     <section class="view" id="v-rocket"></section>
     <section class="view" id="v-guide"></section>
     <section class="view" id="v-updates"></section>
+    <nav class="seolinks" aria-label="바로가기"><a href="/tier/raid">레이드 티어리스트</a><a href="/tier/dmax">다이맥스 티어리스트</a><a href="/tier/pvp-great">슈퍼리그</a><a href="/tier/pvp-ultra">하이퍼리그</a><a href="/tier/pvp-master">마스터리그</a><a href="/p/">포켓몬 도감 · 카운터</a></nav>
     <div class="mobnote">이 페이지는 모바일 환경에 최적화 되어있습니다.</div>
 
   </div>
@@ -1312,6 +1314,13 @@ async function saveCardImage(c,sh){
   }catch(e){ alertBox("이미지를 만들지 못했어요. 잠시 후 다시 눌러 주세요."); }
   finally{ wrap.remove(); btn.disabled=false; btn.textContent="📷 이미지로 저장"; }
 }
+// 카드 링크 공유 (v3.22): 검색용 페이지 주소(/p/<id>)라 카톡 등에서 포켓몬 이름·그림으로 미리보기가 떠요
+async function shareCard(c){
+  const url=`${location.origin}/p/${c.id}`, title=`${c.ko} 티어·카운터·추천 스킬 - 표켓몬고`;
+  try{ if(navigator.share){ await navigator.share({title,url}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+  try{ await navigator.clipboard.writeText(url); alertBox("링크를 복사했어요. 친구에게 붙여넣어 보내 보세요!"); }
+  catch(e){ prompt("이 링크를 복사해 주세요",url); }
+}
 function alertBox(msg){ const m=document.createElement("div"); m.className="shotmodal"; m.innerHTML=`<div class="shotbox"><p style="white-space:pre-line">${esc(msg)}</p><div class="shotbtns"><button data-x>닫기</button></div></div>`; document.body.appendChild(m); m.onclick=e=>{ if(e.target===m||e.target.closest("[data-x]")) m.remove(); }; }
 // 미리보기 창: 공유(사진에 저장·카톡) / 내려받기. 공유는 버튼을 누를 때 실행해야 태블릿에서 막히지 않음
 function showShot(url,name){
@@ -1366,6 +1375,7 @@ function openCard(id, keepShadow){
   <div class="note">갱신 <b>${esc(DEX.updated)}</b> · 출처: ${esc(DEX.sources)}</div>`;
   $("#cardOut").querySelectorAll("[data-n2]").forEach(b=>b.onclick=()=>openCard(b.dataset.n2,true));
   $("#saveBtn").onclick=()=>saveCardImage(c,sh);
+  $("#shareBtn").onclick=()=>shareCard(c);
   const sb=$("#shBtn"); if(sb) sb.onclick=()=>{ SHADOW=!SHADOW; openCard(id,true); };
   if(hv()==="card"&&location.hash!=="#p="+id){ try{ history.replaceState(null,"","#p="+id); }catch(e){} }
   $("#cardOut").querySelectorAll("[data-tm]").forEach(el=>el.onclick=()=>goTier(el.dataset.tm,el.dataset.tw,el.dataset.tid,el.dataset.tsh,el.dataset.tg,el.dataset.trole));

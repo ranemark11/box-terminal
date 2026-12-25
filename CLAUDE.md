@@ -25,7 +25,7 @@
   두 워크플로는 `concurrency: data-commit`으로 겹치지 않게 되어 있음.
 
 ## 파일 구조
-- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.21"
+- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.22"
 - `src/worker.js` — 서버(Cloudflare Worker). `/api/*`만 처리(로그인·서버 저장·관리자), 나머지는 site/ 정적 파일. D1 `pyo-db`(바인딩 `DB`)
 - `wrangler.jsonc` — `main: src/worker.js`, assets `./site`(`run_worker_first: ["/api/*"]`), D1 database_id `48d803c7-…`
 - `site/_headers` — 정적 파일 보안 헤더(CSP·X-Frame-Options 등). 새 외부 주소(글꼴·이미지·스크립트)를 쓰면 CSP에도 추가해야 함. 인라인 스크립트라 `unsafe-inline` 허용 상태
@@ -59,6 +59,9 @@
 - `site/robots.txt`, `site/sitemap.xml`. 탭 제목(`<title>`) = "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트".
 - **검색용 정적 페이지(v3.18)**: 본체는 `#주소` 한 화면이라 검색 엔진이 포켓몬별 내용을 못 읽음 → `scripts/build-static.mjs`가 pokedex.json으로 `site/p/<id>.html`(포켓몬별: 티어 요약·추천 스킬·100% CP·상성·티어 상세·진화, "카드 전체 보기 ›" → `/#p=<id>`), `site/p/index.html`(도감 목록), `site/tier/*.html`(raid·dmax 전체, `raid-<타입>`·`dmax-<타입>`, `pvp-great|ultra|master`), `site/sitemap.xml`을 만듦. 주소는 `/p/garchomp`, `/tier/raid-fire`처럼 확장자 없이.
   - **저장소에 올리지 않음**(`.gitignore`의 `site/p/`·`site/tier/`). 푸시할 때마다 Cloudflare 배포가 `node scripts/build-static.mjs`를 먼저 돌림 → 데이터가 바뀌면 자동으로 따라감. 실패해도 본체 배포는 계속됨(정적 페이지만 빠짐, 저장소의 기본 sitemap 사용).
+  - **(v3.22) 색인 품질**: 2026-12-25 서치 콘솔에서 458쪽이 "크롤링됨 - 현재 색인이 생성되지 않음"(얇고 비슷한 페이지가 많다는 신호) → ① 자기 티어가 하나도 없는 포켓몬(대부분 진화 전) 페이지는 `noindex,follow` + sitemap에서 뺌(약 500쪽, 페이지 자체는 남겨 둠) ② 포켓몬마다 다른 내용 추가: 첫 줄 소개 문장(타입·최고 티어·약점·카운터, 데이터로 자동 작성, 조사 은/는 `eun`) + **"OO 레이드 카운터"** 8마리(약점 타입 레이드 표 상위 40에서 점수 × 상성 ÷ 1.6, 같은 모습은 한 번만). 제목 "OO 티어·카운터·추천 스킬 - 포켓몬고". sitemap ≈ 619쪽.
+  - **IndexNow**(v3.22, `scripts/indexnow.mjs` + `.github/workflows/indexnow.yml`, 매일 06:23 KST): 배포된 sitemap을 읽어 날짜가 바뀌었고 지난 알림에서 3일 넘었으면 전부 `api.indexnow.org`·`searchadvisor.naver.com/indexnow`로 보냄(네이버·빙 등, 구글은 미지원). 키 파일 `site/cdb032a22cf9fdb1436b2ee8795c16d0.txt`(지우지 말 것). 기록 `scripts/state/indexnow.json`. 수동 실행 때 force=1이면 바로 보냄.
+  - index.html 맨 아래(`.mobnote` 위) 작은 바로가기 줄 `.seolinks`(티어 페이지·도감 링크) — 검색 엔진이 본체에서 정적 페이지로 따라갈 길.
   - 페이지 모양은 스크립트 안 `CSS`(본체와 따로, 가벼운 한 장짜리). 본체 화면 문구 규칙("보스" 금지 등)은 여기도 같음. 카드에 새 정보를 넣으면 이 스크립트에도 넣을지 확인.
   - `site/sw.js`: 앱 화면(`/`)만 `/` 저장본으로 묶고 정적 페이지는 각자 주소로 저장(v3.18, 캐시 이름 `pyo-cache-v2`).
   - index.html `<head>`에 WebSite JSON-LD, `<noscript>`에 티어·도감 링크.
@@ -117,7 +120,7 @@
 - 일정 판정: 필수 = S 등급(S+·S·S-), 추천 = A 등급. 강화 효율 필터 "[S/A/B/C] 티어 이상" = 그 글자의 가장 낮은 칸 이상(`TIER_MIN` 82/64/46/28, 기준 점수 대비).
 
 ## 화면 구성 (v3.0: 위 검색창 + 아래 탭 5개)
-- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.21** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
+- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.22** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
 - **아래 고정 탭 5개**(`#tabbar`, `data-nav`) → 하위 탭(밑줄형 `#subnav`)은 `GROUPS`:
   - **카드**(`pokemon`): 포켓몬 검색(`#card`, 첫 화면) / 도감(`#dex`)
   - **티어**(`tier`): 레이드(`#raid`) / 다이맥스(`#dmax`) / 배틀리그(`#pvp`). 레이드·다이맥스(딜러·탱커)는 처음에 **"전체 티어리스트"**(맨 위 큰 ★ 버튼, 100줄씩 더 보기, 줄마다 타입 칩), 타입을 고르면 그 타입 순위표.
@@ -148,6 +151,7 @@
 - 티어 상세의 메가 플러스 기술 행은 글자 대신 티어리스트와 같은 작은 태그 "+기술MAX"로 표시 (데이터의 " (플러스 기술)"을 화면에서 태그로 바꿈).
 - **진화 방법**: 진화 줄 아래 "미뇽 → 신뇽 · 사탕 25 · 조건". 빌드 스크립트가 게임 데이터 `evolutionBranch`에서 진화 후 카드에 `how=[{from,c,x}]`로 저장
   (아이템·루어 한국어는 `ITEM_KO`, 모르는 아이템은 report `evolution.unknownItems`). 메가진화 가지는 제외.
+- **🔗 링크 공유**(v3.22, `shareCard`): "이미지로 저장" 왼쪽. 주소는 검색용 페이지 `/p/<id>`(카톡 미리보기에 포켓몬 이름·그림이 뜸) → 휴대폰은 공유 창, 아니면 복사.
 - **이미지로 저장**: 최근 검색과 카드 사이 오른쪽 작은 버튼 "📷 이미지로 저장" → 화면 밖에 카드 복사본 + 카드 **바깥 오른쪽 아래 작은 "by. PYOkemongo"**(영어 이름과 같은 VT323·크기·흐린 색, 눈에 띄지 않게)를 만들어 PNG(2배 해상도)로 변환.
   그림자 버튼·최종 진화 바로가기 버튼은 빼고 찍음. 이미지에선 글꼴 폭이 달라져 진화 버튼 글자가 줄바꿈되던 문제 → 진화 버튼 `white-space:nowrap` + 복사본 버튼에 여유 폭(+8px)·글자 가운데 정렬. 미리보기 창에서 "공유 · 사진에 저장"(Web Share, 버튼 누를 때 실행) / 내려받기 / 길게 눌러 저장.
 - **100% CP**: 리서치 Lv15 · 레이드·알 Lv20 · 날씨 부스트 Lv25 · 최대 Lv40/50 (사이트에서 종족값으로 계산, `CPM` 표).
@@ -246,7 +250,7 @@
 - 시험: `BRIEF_MOCK=응답.json node scripts/daily-brief.mjs`(API를 부르지 않고 그 파일을 응답으로 씀).
 
 ## 최신 버전·앱 설치 (v3.15)
-- **최신 버전 보장**: `site/version.json` `{"v":"3.21"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
+- **최신 버전 보장**: `site/version.json` `{"v":"3.22"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
 - **앱(PWA)**: `site/manifest.webmanifest`(standalone, start_url `/?app=1`), `site/sw.js`(네트워크 먼저 → 실패 때만 저장본, 오프라인 대비. `/api/*`·version.json은 안 건드림, https에서만 등록). 더보기의 "📲 앱으로 설치": 안드로이드 크롬은 설치 창(`beforeinstallprompt`), 아이폰·아이패드는 Safari 공유 → 홈 화면에 추가 안내, 삼성 인터넷 안내.
 - **아이콘**: `scripts/make-icons.py`(GitHub Actions `make-icons.yml`, 스크립트 바뀔 때·수동 실행)가 사이트 대표 이미지(PokeAPI 피카츄 공식 그림)를 단말기 화면색 배경(격자+민트 빛)에 얹어 `site/icons/`(icon-192·512, maskable-512, apple-touch-icon 180, favicon-48) 생성. Claude 작업 환경은 외부 이미지를 못 받아서 Actions에서 만듦.
 
