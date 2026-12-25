@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>로그인 중… - PYOkemongo</title>
+<link rel="icon" type="image/png" href="/icons/favicon-48.png">
+<style>
+html,body{margin:0;height:100%;background:#141720;color:#bff7de;font-family:"Nanum Gothic Coding","Apple SD Gothic Neo","Malgun Gothic",monospace}
+.box{max-width:360px;margin:0 auto;padding:30vh 20px 0;text-align:center;line-height:1.6}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#bff7de;animation:b 1s infinite alternate}
+@keyframes b{to{opacity:.2}}
+a{color:#0b2124;background:#bff7de;display:inline-block;margin-top:14px;padding:9px 18px;border-radius:999px;text-decoration:none;font-weight:700}
+.err{color:#ff9aa6}
+</style>
+</head>
+<body>
+<!-- 구글·카카오 로그인에서 돌아오는 곳 (v3.23). 받은 값을 서버(/api/auth/finish)에 넘기고 사이트로 돌아감 -->
+<div class="box" id="box"><span class="dot"></span><p>로그인하는 중이에요…</p></div>
+<script>
+(async () => {
+  const box = document.getElementById("box");
+  const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+  // 주소에 남은 토큰·코드는 바로 지움 (기록·공유에 남지 않게)
+  try { history.replaceState(null, "", "/auth"); } catch (e) {}
+  const back = (() => { try { return sessionStorage.getItem("pyo-auth-back") || "#me"; } catch (e) { return "#me"; } })();
+  const fail = msg => { box.innerHTML = `<p class="err">${msg}</p><a href="/${back.startsWith("#") ? back : "#me"}">사이트로 돌아가기</a>`; };
+  const p = h.get("id_token") ? "google" : q.get("code") ? "kakao" : "";
+  if (!p) { const e = h.get("error") || q.get("error"); return fail(e === "access_denied" ? "로그인을 취소했어요." : "로그인 정보를 받지 못했어요. 다시 시도해 주세요."); }
+  try {
+    const r = await fetch("/api/auth/finish", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ p, state: h.get("state") || q.get("state") || "", id_token: h.get("id_token") || undefined, code: q.get("code") || undefined }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.error) return fail(j.error || "로그인에 실패했어요.");
+    try { sessionStorage.removeItem("pyo-auth-back"); sessionStorage.setItem("pyo-auth-done", j.isNew ? "new" : j.linked ? "linked:" + j.linked : "login"); } catch (e) {}
+    location.replace("/" + (back.startsWith("#") ? back : "#me"));
+  } catch (e) { fail("서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."); }
+})();
+</script>
+</body>
+</html>

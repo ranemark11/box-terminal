@@ -1,7 +1,10 @@
 // PYOkemongo 서버 (Cloudflare Worker)
 // - /api/* 만 이 코드가 처리하고, 나머지는 site/ 정적 파일(ASSETS)을 그대로 보여 줌
 // - 계정: 트레이너 코드(12자리, 그대로 저장) + 비밀번호(PBKDF2-SHA256 해시만 저장, 사람마다 다른 salt)
-// - 가입 없음: 관리자가 트레이너 코드를 추가하면 바로 계정이 생김 (무작위 첫 비밀번호를 관리자에게 한 번만 보여 줌, 첫 로그인 때 꼭 바꿔야 함)
+// - 가입: ① 구글·카카오 로그인(v3.23)으로 누구나 바로 가입 (계정 id = "u"+무작위 11자, 비밀번호 없음, 트레이너 코드는 내 정보에서 선택 입력)
+//         ② 관리자가 트레이너 코드를 추가 (무작위 첫 비밀번호를 관리자에게 한 번만 보여 줌, 첫 로그인 때 꼭 바꿔야 함)
+// - 소셜 로그인: 구글은 OpenID Connect id_token(서명 검사, 클라이언트 비밀값 필요 없음), 카카오는 인가 코드 → 토큰 → 회원번호.
+//   설정값(공개 식별자): GOOGLE_CLIENT_ID, KAKAO_REST_KEY (wrangler.jsonc vars) / 선택 비밀값: KAKAO_CLIENT_SECRET (Cloudflare Secret)
 // - 관리자: users.is_admin = 1 인 특별 계정. 서버 코드에는 관리자 계정 이름을 적지 않음(공개 저장소라서).
 //   관리자 계정은 D1 콘솔에서 한 번만 만들고, 첫 로그인 때 비밀번호를 꼭 바꿔야 관리 기능이 열림
 // - 세션: 무작위 토큰을 HttpOnly 쿠키로 주고, 서버에는 토큰의 SHA-256 해시만 저장
@@ -27,12 +30,14 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS ip_fails (ip TEXT PRIMARY KEY, count INTEGER NOT NULL, since INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS imp_sessions (token_hash TEXT PRIMARY KEY, admin TEXT NOT NULL, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS admin_notes (code TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '')`, // 관리자만 보는 회원 이름 메모 (회원에게는 절대 안 보냄)
+  `CREATE TABLE IF NOT EXISTS sso (provider TEXT NOT NULL, sub TEXT NOT NULL, code TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (provider, sub))`, // 소셜 계정 ↔ 우리 계정
   `CREATE TABLE IF NOT EXISTS admin_log (ts INTEGER NOT NULL, admin TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '')`,
 ];
 let schemaReady = false;
 async function ensureSchema(db) {
   if (schemaReady) return;
   for (const q of SCHEMA) await db.prepare(q).run();
+  try { await db.prepare("ALTER TABLE users ADD COLUMN tcode TEXT").run(); } catch {} // 트레이너 코드(표시용, 선택). 이미 있으면 오류 → 무시
   schemaReady = true;
 }
 
@@ -73,7 +78,7 @@ async function currentUser(req, db) {
   const tok = cookieOf(req); if (!tok) return null;
   const s = await db.prepare("SELECT code, expires FROM sessions WHERE token_hash = ?").bind(await sha256(tok)).first();
   if (!s || s.expires < now()) return null;
-  const u = await db.prepare("SELECT code, is_admin, must_change FROM users WHERE code = ?").bind(s.code).first();
+  const u = await db.prepare("SELECT code, is_admin, must_change, tcode, pw_hash <> '' AS haspw FROM users WHERE code = ?").bind(s.code).first();
   if (!u) return null;
   // 관리자가 "이 회원으로 들어가기"로 만든 세션이면 imp 표시 (비밀번호 바꾸기·탈퇴는 막고, 첫 로그인 전 계정도 내용은 볼 수 있게)
   const imp = await db.prepare("SELECT admin FROM imp_sessions WHERE token_hash = ?").bind(await sha256(tok)).first();
@@ -99,6 +104,41 @@ const validCode = c => /^\d{12}$/.test(c);           // 트레이너 코드
 const validLogin = c => /^\d{10,20}$/.test(c);        // 로그인 아이디 (관리자 계정 포함)
 const validPw = (p, admin) => typeof p === "string" && p.length >= (admin ? 10 : 8) && p.length <= 128;
 const userInfo = u => ({ code: u.code, admin: !!u.is_admin, mustChange: !!u.must_change, ...(u.imp ? { imp: true } : {}) });
+// 내 정보 화면용: 트레이너 코드(예전 계정은 아이디 = 트레이너 코드), 연결된 소셜 로그인, 비밀번호 유무
+async function fullInfo(db, u) {
+  const full = await db.prepare("SELECT tcode, pw_hash <> '' AS haspw FROM users WHERE code = ?").bind(u.code).first() || {};
+  const sso = (await db.prepare("SELECT provider FROM sso WHERE code = ?").bind(u.code).all()).results.map(r => r.provider);
+  return { ...userInfo(u), tcode: full.tcode || (validCode(u.code) ? u.code : ""), sso, pw: !!full.haspw };
+}
+const ssoCode = () => { const a = "abcdefghijkmnpqrstuvwxyz23456789", r = randBytes(11); let s = "u"; for (const x of r) s += a[x % a.length]; return s; };
+const validAcct = c => validLogin(c) || /^u[a-z0-9]{11}$/.test(c); // 관리자 기능에서 받는 계정 id
+
+// ---------- 소셜 로그인 ----------
+const OAUTH_COOKIE = "pyo_o"; // 로그인 시작 때 만든 무작위 state(구글은 nonce로도 씀) — 돌아왔을 때 같은 브라우저인지 확인
+const oauthCookie = (v, maxAge) => `${OAUTH_COOKIE}=${v}; Path=/api/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+const b64url = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+let gCerts = null, gCertsExp = 0;
+async function verifyGoogle(idToken, clientId, nonce) {
+  const [h, p, sig] = String(idToken || "").split(".");
+  if (!h || !p || !sig) throw new Error("bad");
+  const head = JSON.parse(new TextDecoder().decode(b64url(h))), pay = JSON.parse(new TextDecoder().decode(b64url(p)));
+  if (head.alg !== "RS256") throw new Error("bad");
+  if (!gCerts || gCertsExp < now()) { const r = await fetch("https://www.googleapis.com/oauth2/v3/certs"); gCerts = (await r.json()).keys || []; gCertsExp = now() + 3600e3; }
+  const jwk = gCerts.find(k => k.kid === head.kid); if (!jwk) { gCerts = null; throw new Error("bad"); }
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(sig), enc.encode(h + "." + p)))) throw new Error("bad");
+  if (!["accounts.google.com", "https://accounts.google.com"].includes(pay.iss) || pay.aud !== clientId || pay.exp * 1000 < now() || pay.nonce !== nonce || !pay.sub) throw new Error("bad");
+  return String(pay.sub);
+}
+async function kakaoSub(code, env, redirect) {
+  const body = new URLSearchParams({ grant_type: "authorization_code", client_id: env.KAKAO_REST_KEY, redirect_uri: redirect, code: String(code || "") });
+  if (env.KAKAO_CLIENT_SECRET) body.set("client_secret", env.KAKAO_CLIENT_SECRET);
+  const t = await (await fetch("https://kauth.kakao.com/oauth/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded;charset=utf-8" }, body })).json();
+  if (!t.access_token) throw new Error("bad");
+  const me = await (await fetch("https://kapi.kakao.com/v2/user/me", { headers: { authorization: "Bearer " + t.access_token } })).json();
+  if (!me.id) throw new Error("bad");
+  return String(me.id);
+}
 const log = (db, admin, action, target, ip) => db.prepare("INSERT INTO admin_log (ts, admin, action, target, ip) VALUES (?, ?, ?, ?, ?)").bind(now(), admin, action, target || "", ip || "").run();
 
 // 박스 데이터 검사: 포켓몬 id(영문 소문자·숫자·_)와 숫자·참거짓 칸만 남기고 나머지는 버림
@@ -138,7 +178,49 @@ async function api(req, env, path) {
 
   if (path === "me" && method === "GET") {
     const u = await currentUser(req, db);
-    return json(u ? userInfo(u) : { code: null });
+    return json(u ? await fullInfo(db, u) : { code: null, providers: { google: !!env.GOOGLE_CLIENT_ID, kakao: !!env.KAKAO_REST_KEY } });
+  }
+
+  // 소셜 로그인 시작: 로그인 주소를 돌려줌 (link=1이면 지금 계정에 연결)
+  if (path === "auth/start" && method === "GET") {
+    const q = new URL(req.url).searchParams, pv = q.get("p"), link = q.get("link") === "1";
+    const redirect = new URL(req.url).origin + "/auth";
+    if (pv === "google" ? !env.GOOGLE_CLIENT_ID : pv === "kakao" ? !env.KAKAO_REST_KEY : true) return fail("아직 준비 중인 로그인이에요.", 503);
+    if (link) { const u = await currentUser(req, db); if (!u || u.imp) return fail("로그인한 상태에서만 연결할 수 있어요.", 401); }
+    const state = newToken();
+    const url = pv === "google"
+      ? "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirect, response_type: "id_token", scope: "openid", nonce: state, state, prompt: "select_account" })
+      : "https://kauth.kakao.com/oauth/authorize?" + new URLSearchParams({ client_id: env.KAKAO_REST_KEY, redirect_uri: redirect, response_type: "code", state });
+    return json({ url }, 200, { "set-cookie": oauthCookie(`${pv}.${link ? "link" : "login"}.${state}`, 600) });
+  }
+  // 소셜 로그인 마무리: 구글 id_token 또는 카카오 인가 코드 → 그 소셜 계정의 우리 계정으로 로그인 (없으면 새로 만듦 / link면 지금 계정에 연결)
+  if (path === "auth/finish" && method === "POST") {
+    if (await ipBlocked(db, ip)) return fail("잠시 후 다시 시도해 주세요.", 429);
+    let b; try { b = await readJson(req); } catch { return fail("잘못된 요청이에요."); }
+    const [pv, mode, state] = cookieOf(req, OAUTH_COOKIE).split(".");
+    const clear = oauthCookie("", 0);
+    if (!state || pv !== b.p || !sameStr(String(b.state || ""), state)) { await ipFail(db, ip); return json2({ error: "로그인 시간이 지났어요. 다시 시도해 주세요." }, [clear]); }
+    let sub;
+    try { sub = pv === "google" ? await verifyGoogle(b.id_token, env.GOOGLE_CLIENT_ID, state) : await kakaoSub(b.code, env, new URL(req.url).origin + "/auth"); }
+    catch { await ipFail(db, ip); return json2({ error: "로그인을 확인하지 못했어요. 다시 시도해 주세요." }, [clear]); }
+    const linked = await db.prepare("SELECT code FROM sso WHERE provider = ? AND sub = ?").bind(pv, sub).first();
+    if (mode === "link") {
+      const u = await currentUser(req, db);
+      if (!u || u.imp) return json2({ error: "로그인한 상태에서만 연결할 수 있어요." }, [clear]);
+      if (linked && linked.code !== u.code) return json2({ error: "이 계정은 이미 다른 PYOkemongo 계정에 연결돼 있어요." }, [clear]);
+      if (!linked) await db.prepare("INSERT INTO sso (provider, sub, code, created) VALUES (?, ?, ?, ?)").bind(pv, sub, u.code, now()).run();
+      return json2({ ...(await fullInfo(db, u)), linked: pv }, [clear]);
+    }
+    let code2 = linked?.code, isNew = false;
+    if (code2 && !(await db.prepare("SELECT 1 FROM users WHERE code = ?").bind(code2).first())) { await db.prepare("DELETE FROM sso WHERE code = ?").bind(code2).run(); code2 = null; }
+    if (!code2) {
+      code2 = ssoCode(); isNew = true;
+      await db.prepare("INSERT INTO users (code, pw_hash, salt, iter, created, must_change) VALUES (?, '', '', 0, ?, 0)").bind(code2, now()).run();
+      await db.prepare("INSERT INTO sso (provider, sub, code, created) VALUES (?, ?, ?, ?)").bind(pv, sub, code2, now()).run();
+    }
+    const u = await db.prepare("SELECT code, is_admin, must_change FROM users WHERE code = ?").bind(code2).first();
+    if (u.is_admin) await log(db, code2, "login_sso", pv, ip);
+    return json2({ ...(await fullInfo(db, u)), isNew }, [clear, await newSession(db, code2, !!u.is_admin)]);
   }
 
   if (path === "login" && method === "POST") {
@@ -147,7 +229,7 @@ async function api(req, env, path) {
     const code = String(b.code || "").replace(/\D/g, "");
     const u = validLogin(code) ? await db.prepare("SELECT * FROM users WHERE code = ?").bind(code).first() : null;
     const generic = "아이디나 비밀번호가 맞지 않아요."; // 어느 쪽이 틀렸는지 알려 주지 않음
-    if (!u) { await pbkdf2(String(b.password || ""), randBytes(16), PBKDF2_ITER); await ipFail(db, ip); return fail(generic, 401); }
+    if (!u || !u.pw_hash) { await pbkdf2(String(b.password || ""), randBytes(16), PBKDF2_ITER); await ipFail(db, ip); return fail(generic, 401); }
     if (u.lock_until > now()) return fail(`여러 번 틀려서 잠겼어요. ${Math.ceil((u.lock_until - now()) / 6e4)}분 뒤에 다시 해 주세요.`, 429);
     const ok = sameStr(await pbkdf2(String(b.password || ""), unb64(u.salt), u.iter), u.pw_hash);
     if (!ok) {
@@ -203,6 +285,23 @@ async function api(req, env, path) {
   }
   if (me.must_change) return fail("먼저 비밀번호를 바꿔 주세요.", 403);
 
+  if (path === "profile" && method === "POST") { // 트레이너 코드(표시용) 저장·지우기
+    let b; try { b = await readJson(req); } catch { return fail("잘못된 요청이에요."); }
+    const t = String(b.tcode || "").replace(/\D/g, "");
+    if (t && !validCode(t)) return fail("트레이너 코드는 숫자 12자리예요.");
+    await db.prepare("UPDATE users SET tcode = ? WHERE code = ?").bind(t || null, code).run();
+    return json(await fullInfo(db, me));
+  }
+  if (path === "auth/unlink" && method === "POST") { // 소셜 로그인 연결 끊기 (다른 로그인 방법이 하나는 남아야 함)
+    if (me.imp) return fail("관리자로 들어온 상태에서는 할 수 없어요.", 403);
+    let b; try { b = await readJson(req); } catch { return fail("잘못된 요청이에요."); }
+    const info = await fullInfo(db, me);
+    if (!info.sso.includes(b.p)) return fail("연결돼 있지 않아요.");
+    if (!info.pw && info.sso.length < 2) return fail("로그인할 방법이 하나는 남아야 해서 끊을 수 없어요.");
+    await db.prepare("DELETE FROM sso WHERE code = ? AND provider = ?").bind(code, b.p).run();
+    return json(await fullInfo(db, me));
+  }
+
   if (path === "box" && method === "GET") {
     const r = await db.prepare("SELECT data, updated FROM boxes WHERE code = ?").bind(code).first();
     return json({ data: r ? JSON.parse(r.data) : null, updated: r?.updated || null });
@@ -216,7 +315,7 @@ async function api(req, env, path) {
   }
   if (path === "account" && method === "DELETE") { // 탈퇴: 계정·세션·데이터 모두 삭제 (관리자 계정은 탈퇴 불가)
     if (me.is_admin) return fail("관리자 계정은 지울 수 없어요.", 403);
-    for (const t of ["boxes", "sessions", "admin_notes", "users"]) await db.prepare(`DELETE FROM ${t} WHERE code = ?`).bind(code).run();
+    for (const t of ["boxes", "sessions", "admin_notes", "sso", "users"]) await db.prepare(`DELETE FROM ${t} WHERE code = ?`).bind(code).run();
     return json({ ok: true }, 200, { "set-cookie": setCookie("", 0) });
   }
 
@@ -225,12 +324,12 @@ async function api(req, env, path) {
     if (!me.is_admin) return fail("없는 주소예요.", 404); // 관리자 기능이 있다는 것도 드러내지 않음
     const sub = path.slice(6);
     if (sub === "overview" && method === "GET") {
-      const users = (await db.prepare("SELECT u.code, u.created, u.is_admin, u.must_change, b.updated, length(b.data) AS size, n.name FROM users u LEFT JOIN boxes b ON b.code = u.code LEFT JOIN admin_notes n ON n.code = u.code ORDER BY u.created DESC").all()).results;
+      const users = (await db.prepare("SELECT u.code, u.tcode, u.created, u.is_admin, u.must_change, b.updated, length(b.data) AS size, n.name, (SELECT group_concat(provider) FROM sso s WHERE s.code = u.code) AS sso FROM users u LEFT JOIN boxes b ON b.code = u.code LEFT JOIN admin_notes n ON n.code = u.code ORDER BY u.created DESC").all()).results;
       const logs = (await db.prepare("SELECT ts, action, target, ip FROM admin_log ORDER BY ts DESC LIMIT 30").all()).results;
       return json({ users, logs });
     }
     let b; try { b = await readJson(req); } catch { return fail("잘못된 요청이에요."); }
-    const target = String(b.code || "").replace(/\D/g, "");
+    const rawT = String(b.code || "").trim(), target = /^u[a-z0-9]{11}$/.test(rawT) ? rawT : rawT.replace(/\D/g, "");
     const noteName = String(b.name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 30);
     if (sub === "create" && method === "POST") { // 계정 바로 만들기: 무작위 첫 비밀번호, 첫 로그인 때 변경 필수
       if (!validCode(target)) return fail("트레이너 코드는 숫자 12자리예요.");
@@ -244,7 +343,7 @@ async function api(req, env, path) {
     }
     if (sub === "reset" && method === "POST") { // 비밀번호 초기화: 임시 비밀번호를 한 번만 보여 줌, 그 사람의 로그인은 모두 끊김
       const u = await db.prepare("SELECT is_admin FROM users WHERE code = ?").bind(target).first();
-      if (!u || u.is_admin) return fail("초기화할 수 없는 계정이에요.");
+      if (!u || u.is_admin || !validLogin(target)) return fail("초기화할 수 없는 계정이에요. (소셜 로그인 계정은 비밀번호가 없어요)");
       const temp = tempPw();
       const salt = randBytes(16);
       await db.prepare("UPDATE users SET pw_hash = ?, salt = ?, iter = ?, fails = 0, lock_until = 0, must_change = 1 WHERE code = ?").bind(await pbkdf2(temp, salt, PBKDF2_ITER), b64(salt), PBKDF2_ITER, target).run();
@@ -285,7 +384,7 @@ async function api(req, env, path) {
     if (sub === "user" && method === "DELETE") {
       const u = await db.prepare("SELECT is_admin FROM users WHERE code = ?").bind(target).first();
       if (!u || u.is_admin) return fail("지울 수 없는 계정이에요.");
-      for (const t of ["boxes", "sessions", "admin_notes", "users"]) await db.prepare(`DELETE FROM ${t} WHERE code = ?`).bind(target).run();
+      for (const t of ["boxes", "sessions", "admin_notes", "sso", "users"]) await db.prepare(`DELETE FROM ${t} WHERE code = ?`).bind(target).run();
       await log(db, code, "delete_user", target, ip);
       return json({ ok: true });
     }
