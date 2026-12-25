@@ -25,7 +25,7 @@
   두 워크플로는 `concurrency: data-commit`으로 겹치지 않게 되어 있음.
 
 ## 파일 구조
-- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.22"
+- `site/index.html` — 사이트 전체(HTML·CSS·JS 한 파일). 페이지 제목 "표켓몬고 티어리스트(PYOkemongo) - 포켓몬고 정보 사이트", 화면 로고 "PYOkemongo v3.23"
 - `src/worker.js` — 서버(Cloudflare Worker). `/api/*`만 처리(로그인·서버 저장·관리자), 나머지는 site/ 정적 파일. D1 `pyo-db`(바인딩 `DB`)
 - `wrangler.jsonc` — `main: src/worker.js`, assets `./site`(`run_worker_first: ["/api/*"]`), D1 database_id `48d803c7-…`
 - `site/_headers` — 정적 파일 보안 헤더(CSP·X-Frame-Options 등). 새 외부 주소(글꼴·이미지·스크립트)를 쓰면 CSP에도 추가해야 함. 인라인 스크립트라 `unsafe-inline` 허용 상태
@@ -120,10 +120,10 @@
 - 일정 판정: 필수 = S 등급(S+·S·S-), 추천 = A 등급. 강화 효율 필터 "[S/A/B/C] 티어 이상" = 그 글자의 가장 낮은 칸 이상(`TIER_MIN` 82/64/46/28, 기준 점수 대비).
 
 ## 화면 구성 (v3.0: 위 검색창 + 아래 탭 5개)
-- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.22** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
+- 헤더(스크롤해도 고정 `.hdr`): 로고 **PYOkemongo v3.23** · 오른쪽 **로그인** 버튼(로그인하면 "내 정보", 항상 `#me`로) · 그 아래 줄에 **늘 보이는 검색창**(`#sform`/`#q`, 입력 중 결과는 `#hsugg` 드롭다운, 고르면 `pickCard` → 카드 화면). 예전 드롭다운(정보 ▾·회원기능 ▾, `MENUS`/`openMenu`)은 없앰.
 - **아래 고정 탭 5개**(`#tabbar`, `data-nav`) → 하위 탭(밑줄형 `#subnav`)은 `GROUPS`:
   - **카드**(`pokemon`): 포켓몬 검색(`#card`, 첫 화면) / 도감(`#dex`)
-  - **티어**(`tier`): 레이드(`#raid`) / 다이맥스(`#dmax`) / 배틀리그(`#pvp`). 레이드·다이맥스(딜러·탱커)는 처음에 **"전체 티어리스트"**(맨 위 큰 ★ 버튼, 100줄씩 더 보기, 줄마다 타입 칩), 타입을 고르면 그 타입 순위표.
+  - **티어**(`tier`): 레이드(`#raid`) / 다이맥스(`#dmax`) / 배틀리그(`#pvp`). 배틀리그는 처음에 슈퍼리그가 골라져 있음(v3.23, `defSel:"great"`). 레이드·다이맥스(딜러·탱커)는 처음에 **"전체 티어리스트"**(맨 위 큰 ★ 버튼, 100줄씩 더 보기, 줄마다 타입 칩), 타입을 고르면 그 타입 순위표.
   - **공략**(`strat`): 상성표(`#type`) / 로켓단(`#rocket`)
   - **내 포켓몬**(`my`): 파티 추천(`#boxparty`) · 강화 효율(`#boxdust`) · 은뚜껑 추천(`#boxcap`) · 내 포켓몬(`#boxlist`) · 내 정보(`#me`). **비회원**(미로그인·첫 로그인 전)도 같은 하위 탭(내 정보 빼고, `GUEST_SUBS`)이 보이고 내용은 "회원 전용 기능이에요 · 오른쪽 위 로그인 버튼으로" + "회원 기능 소개 보기 ›". **로그인은 맨 위 로그인 버튼으로만**(비회원의 `#me`는 하위 탭 없이 따로). 회원 기능 소개(`#intro`)는 늘 **더보기** 묶음 안(v3.1, 탭 연속성).
   - **더보기**(`more`): 누르면 화면 이동 없이 **탭 위로 펼치는 메뉴**(`#moremenu`, `toggleMore`/`closeMore`, 바깥 누르면 닫힘): 일정(`#home`) · 왕초보 가이드(`#guide`) · 회원 기능 소개(`#intro`) · **업데이트**(`#updates`, v3.12) · 의견 보내기(mailto) + 비공식 팬 사이트 안내 문구(`.fan`), **📲 앱으로 설치**(`installApp`, 앱으로 열었을 땐 안 보임). ("정보가 오래됐을 수 있어요" 알림은 v3.15에 없앰) **더보기 안 화면들은 하위 탭 없이 각각 따로 된 페이지**(v3.3, 아래 탭 "더보기"만 불 들어옴). 예전 `#more` 화면은 없앰(주소로 오면 일정으로).
@@ -204,8 +204,18 @@
 
 ## 로그인·서버 (`src/worker.js` + D1)
 - 아이디 = 트레이너 코드 12자리(평문), 비밀번호 = PBKDF2-SHA256 10만 회 + 개인 salt 해시만. 세션 = HttpOnly·Secure·SameSite=Strict 쿠키(Path=/api), 서버엔 토큰 해시만. 일반 30일·관리자 12시간.
-- **회원가입 없음**: 관리자가 관리자 페이지에서 트레이너 코드를 추가하면 바로 계정 생성(**무작위 첫 비밀번호** `tempPw()` 예: `sjeb-kh83`, 관리자 화면에 한 번만 표시·복사 버튼(비밀번호 / 안내 문장째), must_change=1 → 첫 로그인 때 8자 이상으로 바꿔야 기능 열림).
-  로그인 창 아래 문구 "지금은 초대받은 사람만 회원 기능을 이용할 수 있어요." 비밀번호 초기화도 새 무작위 비밀번호 + must_change.
+- **소셜 로그인·가입(v3.23)**: 내 정보(로그아웃 상태) 맨 위 **카카오로 시작하기 / Google로 시작하기**(`ssoBtns`, `ssoGo`) → 처음이면 자동 가입. 기존 "트레이너 코드로 로그인"·"초대 코드로 시작하기"는 아래 접힌 칸(`details`).
+  - 흐름: `GET /api/auth/start?p=google|kakao[&link=1]` → 무작위 state를 쿠키 `pyo_o`(HttpOnly·Secure·**SameSite=Lax**·Path=/api/auth·10분)에 넣고 로그인 주소를 돌려줌 → 구글/카카오 → **`/auth`(`site/auth.html`)** 로 돌아옴 → 받은 값(구글 `#id_token`, 카카오 `?code`)을 `POST /api/auth/finish`로 넘김(주소에서 바로 지움) → 원래 화면(sessionStorage `pyo-auth-back`)으로. 첫 가입·연결 알림은 `pyo-auth-done` → `authNotice`.
+  - **구글**: OpenID Connect `response_type=id_token`, scope `openid`만(이름·이메일 안 받음), nonce = state. 서버가 구글 공개키(JWKS, 1시간 캐시)로 RS256 서명·iss·aud·exp·nonce 검사(`verifyGoogle`) → **클라이언트 비밀값 필요 없음**. 설정값 `GOOGLE_CLIENT_ID`(wrangler.jsonc vars, 공개값). 구글 클라우드 프로젝트 `pyokemongo`(계정 ranemark11), 승인된 리디렉션 URI `https://pyokemongo.ployka.me/auth`.
+  - **카카오**: 인가 코드 → `kauth.kakao.com/oauth/token` → `kapi.kakao.com/v2/user/me`의 회원번호(`kakaoSub`). 동의항목 없음(닉네임·이메일 안 받음). 설정값 `KAKAO_REST_KEY`(vars, 로그인 주소에 보이는 공개값), Client Secret을 켜면 Cloudflare Secret `KAKAO_CLIENT_SECRET`. Redirect URI `https://pyokemongo.ployka.me/auth`.
+  - 계정: 표 `sso(provider, sub, code)`. 소셜로 가입한 계정 id = `"u"` + 무작위 11자(`ssoCode`, 숫자 아이디와 안 겹침), 비밀번호 없음(`pw_hash` 빈칸 → 비밀번호 로그인 불가). 트레이너 코드는 `users.tcode`(선택, 표시용, `POST /api/profile`, 내 정보 "등록하기/수정" `tcodeModal`). 예전 계정은 아이디 = 트레이너 코드.
+  - 내 정보 "로그인 방법" 칸: 카카오·Google 연결하기/끊기(`auth/start?link=1`, `POST /api/auth/unlink`, 마지막 로그인 방법은 못 끊음) + 비밀번호 사용 중 표시. 비밀번호 바꾸기는 비밀번호가 있는 계정만. 탈퇴·관리자 삭제 때 `sso`도 지움.
+  - `/api/me`(로그아웃 상태)가 `providers:{google,kakao}`(설정됐는지)를 알려 줌 → 둘 다 없으면 소셜 버튼 칸을 숨기고 예전 로그인 칸을 펼침.
+  - 관리자: 목록·고치기 창 이름은 `acctLabel`(트레이너 코드 또는 "코드 미등록" + 연결된 소셜), 소셜 계정은 비번 초기화 버튼 없음. 관리자 API는 `u…` 아이디도 받음.
+  - **개인정보처리방침** `site/privacy.html`(→ `/privacy`): 저장하는 것(소셜 회원번호·트레이너 코드(선택)·박스·세션·실패 IP), 탈퇴 시 즉시 삭제, Cloudflare 위탁, 문의 hhhpyoxx@gmail.com. 로그인 칸 문구와 더보기 메뉴에 링크. 저장 항목이 바뀌면 이 문서도 고침.
+  - 로컬 시험: 가짜 구글 키·카카오 응답으로 흐름 17가지 검사(가입·연결·끊기·state/nonce/aud/서명 위조 거절·탈퇴).
+- **(예전) 회원가입 없음**: 관리자가 관리자 페이지에서 트레이너 코드를 추가하면 바로 계정 생성(**무작위 첫 비밀번호** `tempPw()` 예: `sjeb-kh83`, 관리자 화면에 한 번만 표시·복사 버튼(비밀번호 / 안내 문장째), must_change=1 → 첫 로그인 때 8자 이상으로 바꿔야 기능 열림).
+  비밀번호 초기화도 새 무작위 비밀번호 + must_change.
 - **초대 코드**: 계정 추가·비밀번호 초기화 때 `PYO-<트레이너코드12>-<임시비번>`(`INVITE_RE`)을 한 번만 표시. "초대장(링크 포함) 복사" → 링크 `…/#invite=PYO-…`를 누르면 자동 로그인(주소에서 바로 지움),
   또는 로그인 화면 "초대 코드로 시작하기" 칸에 코드/안내 문장 전체를 붙여넣으면 자동 로그인(`useInvite`). 비밀번호를 정하면 초대 코드는 더 못 씀.
 - **첫 로그인(must_change)에는 지금 비밀번호를 묻지 않고** 새 비밀번호만 정함(서버도 must_change면 old 검사 생략, 임시 비번과 같은 값은 거절). 이후 변경은 지금 비밀번호 필요.
@@ -250,7 +260,7 @@
 - 시험: `BRIEF_MOCK=응답.json node scripts/daily-brief.mjs`(API를 부르지 않고 그 파일을 응답으로 씀).
 
 ## 최신 버전·앱 설치 (v3.15)
-- **최신 버전 보장**: `site/version.json` `{"v":"3.22"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
+- **최신 버전 보장**: `site/version.json` `{"v":"3.23"}` ↔ 화면 로고 버전. 페이지를 열 때·앱으로 돌아올 때(10분 간격) `checkVersion`이 version.json(no-store)을 받아 더 높으면 Cache Storage 비우기 + 서비스 워커 update + 새로고침(같은 버전엔 한 번만, sessionStorage). `site/_headers`: `/`·index.html·sw.js·manifest·`/data/*` = `Cache-Control: no-cache`(매번 서버 확인), version.json = no-store. 데이터 fetch도 모두 no-cache.
 - **앱(PWA)**: `site/manifest.webmanifest`(standalone, start_url `/?app=1`), `site/sw.js`(네트워크 먼저 → 실패 때만 저장본, 오프라인 대비. `/api/*`·version.json은 안 건드림, https에서만 등록). 더보기의 "📲 앱으로 설치": 안드로이드 크롬은 설치 창(`beforeinstallprompt`), 아이폰·아이패드는 Safari 공유 → 홈 화면에 추가 안내, 삼성 인터넷 안내.
 - **아이콘**: `scripts/make-icons.py`(GitHub Actions `make-icons.yml`, 스크립트 바뀔 때·수동 실행)가 사이트 대표 이미지(PokeAPI 피카츄 공식 그림)를 단말기 화면색 배경(격자+민트 빛)에 얹어 `site/icons/`(icon-192·512, maskable-512, apple-touch-icon 180, favicon-48) 생성. Claude 작업 환경은 외부 이미지를 못 받아서 Actions에서 만듦.
 
@@ -288,7 +298,7 @@
 - 데이터 출처 형식 변경 → report.json의 warnings/fatal 확인 후 스크립트 수정.
 
 ## 할 일 (백로그)
-- **SSO(카카오·구글) 가입 + 개인정보처리방침**: 사용자가 준비(앱 등록·키를 Cloudflare 비밀로 넣기)를 마치고 알려 주면 한 번에. 광고는 사용자가 다시 요청할 때까지 보류.
+- 광고는 사용자가 다시 요청할 때까지 보류. (SSO·개인정보처리방침은 v3.23에 완료)
 - 메가얼음귀신 **냉동빔+**(2026-12-22 윈터 이벤트부터, 공식 발표: 레이드 위력 170): PvPoke·게임 데이터에 아직 없음(2026-12-20). 들어오면 자동 반영되는지 업데이트 페이지에서 확인. 에너지·시간이 공식 발표에 없어 `manual-plus.json` 예측은 넣지 않음.
 - 회원 데이터 주간 백업, 배포 전 자동 검사. (홈 화면에 추가(PWA)는 v3.15에 완료)
 - **보유 포켓몬 저장**(보류): 이름 + 그림자 여부 + CP(필수), 기술(선택). 브라우저 저장 기본 +
