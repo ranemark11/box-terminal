@@ -179,5 +179,11 @@
   "title": "낚시하러 가자",
   "desc": "",
   "pokemon": []
+ },
+ "choose-your-path-daydream-destinations-2027-01-26": {
+  "id": "choose-your-path-daydream-destinations-2027-01-26",
+  "title": "선택형 리서치: 백일몽의 목적지",
+  "desc": "원하는 경로를 선택하여 진행하는 시간제한 리서치 이벤트",
+  "pokemon": []
  }
 }
