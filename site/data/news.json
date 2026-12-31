@@ -1,29 +1,29 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "source": "Claude 요약 · 공식 발표(pokemongo.com) · LeekDuck",
  "items": [
   {
    "tag": "이벤트",
-   "title": "겨울 마라톤: 워밍업",
-   "sum": "가라르 파오리, 배루키, 리오르 등 색이 다른 포켓몬이 5km 알에서 나와요. 무료 리서치로 마라톤 바이저를 쓴 피카츄도 만날 수 있어요.",
+   "title": "겨울 마라톤: 워밍업 시작",
+   "sum": "5km 알에서 색이 다른 가라르 파오리, 배루키, 리오르, 때때무노가 나와요. 무료 리서치로 마라톤 바이저를 쓴 피카츄도 만날 수 있어요.",
    "when": "1/5(화) 10:00 ~ 1/11(월) 20:00",
    "url": "https://leekduck.com/events/winter-marathon-warming-up-2027/",
    "src": "LeekDuck"
   },
   {
-   "tag": "레이드",
-   "title": "메가눈여아 슈퍼 메가 레이드 데이",
-   "sum": "메가눈여아가 포켓몬 GO에 처음 나와요. 슈퍼 메가 레이드에서 잡으면 메가 레벨 1이 열리고, 색이 다른 눈여아가 나올 확률도 올라가요.",
-   "when": "1/9(토) 14:00 ~ 17:00",
-   "url": "https://leekduck.com/events/froslass-super-mega-raid-day-2027/",
+   "tag": "커뮤니티 데이",
+   "title": "나무지기 커뮤니티 데이 클래식",
+   "sum": "나무돌이를 21시 전에 진화하면 하드플랜트를 쓰는 나무킹이 나와요. 색이 다른 나무지기가 나올 확률도 올라가요.",
+   "when": "1/2(토) 14:00 ~ 17:00",
+   "url": "https://leekduck.com/events/january-communitydayclassic2027/",
    "src": "LeekDuck"
   },
   {
    "tag": "레이드",
-   "title": "메가라티오스 메가 레이드",
-   "sum": "메가라티오스가 메가 레이드에 등장해요. 1/6(수) 18:00~19:00 레이드 아워 때 맞춰 도전해 보세요.",
-   "when": "1/6(수) 06:00 ~ 1/12(화) 22:00",
-   "url": "https://leekduck.com/events/",
+   "title": "메가눈여아 슈퍼 메가 레이드 데이",
+   "sum": "메가눈여아가 슈퍼 메가 레이드에서 처음 나와요. 메가 레벨을 최대까지 올린 뒤 메가 에너지를 더 모아야 새 단계까지 키울 수 있어요.",
+   "when": "1/9(토) 14:00 ~ 17:00",
+   "url": "https://leekduck.com/events/froslass-super-mega-raid-day-2027/",
    "src": "LeekDuck"
   }
  ]
