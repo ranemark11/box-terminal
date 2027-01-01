@@ -185,5 +185,11 @@
   "title": "선택형 리서치: 백일몽의 목적지",
   "desc": "원하는 경로를 선택하여 진행하는 시간제한 리서치 이벤트",
   "pokemon": []
+ },
+ "super-mega-raid-day-january-30-2027": {
+  "id": "super-mega-raid-day-january-30-2027",
+  "title": "슈퍼 메가 레이드 데이",
+  "desc": "슈퍼 메가 레이드 데이가 진행됩니다.",
+  "pokemon": []
  }
 }
